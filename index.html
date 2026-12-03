@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>המרחב הציבורי באתרי בנייה</title>
+<meta name="description" content="המסמך 'שיפור המרחב הציבורי באתרי בנייה באשדוד' מזוקק לשמונה מסכים, עם עדשת אדריכלית העיר ושולחן החלטות למנכ&quot;ל.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600&family=IBM+Plex+Sans+Hebrew:wght@300;400;500;600&family=Chivo:wght@300;400;600&family=Frank+Ruhl+Libre:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#2E2E2B; --ink2:#55554f; --ink3:#8a8a82; --line:#e4e4de; --wash:#f5f5f1; --paper:#ffffff;
+  --act:#33332f;
+  --bad:#b5473a; --bad-soft:#f6e3df;
+  --good:#3f7d5a; --good-soft:#e2efe6;
+  --mark:#f6e27a; --mark-soft:#fdf6cf;
+  --lens:#8a6d00;
+  --f-h:'IBM Plex Sans Hebrew',system-ui,sans-serif;
+  --f-b:'Assistant',system-ui,sans-serif;
+  --f-n:'Chivo',system-ui,sans-serif;
+  --f-q:'Frank Ruhl Libre',serif;
+  --bar:56px;
+  --gut:clamp(16px,3vw,48px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-b);font-weight:300;font-size:clamp(15px,1.05vw,19px);line-height:1.55}
+h1,h2,h3{font-family:var(--f-h);font-weight:300;margin:0;line-height:1.15}
+b,strong{font-weight:600}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit}
+.num{font-family:var(--f-n);font-weight:400}
+
+/* ---------- top bar ---------- */
+.bar{position:fixed;inset:0 0 auto 0;height:var(--bar);z-index:50;display:flex;align-items:center;gap:16px;padding:0 var(--gut);background:rgba(255,255,255,.94);backdrop-filter:blur(8px);box-shadow:0 1px 0 var(--line)}
+.logo{flex-shrink:0;display:flex}
+.logo img{height:34px;width:auto;mix-blend-mode:multiply}
+.home{font-family:var(--f-h);font-weight:500;font-size:15px;color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.home small{display:block;font-weight:300;font-size:11px;color:var(--ink3)}
+.nav{display:flex;gap:2px;margin-inline-start:auto;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{font-family:var(--f-h);font-size:13px;color:var(--ink2);text-decoration:none;padding:7px 10px;border-radius:2px;white-space:nowrap;transition:background .2s}
+.nav a .n{font-family:var(--f-n);color:var(--ink3);margin-inline-end:4px}
+.nav a:hover{background:var(--wash)}
+.nav a.on{background:var(--act);color:#fff}
+.nav a.on .n{color:#cfcfc8}
+.nav a.lens-only{display:none}
+body.lens .nav a.lens-only{display:inline-block}
+.ctrl{display:flex;gap:6px}
+.btn{border:0;background:var(--wash);padding:8px 12px;border-radius:2px;cursor:pointer;font-family:var(--f-h);font-size:13px;box-shadow:0 1px 2px rgba(0,0,0,.08);transition:background .2s,box-shadow .2s;white-space:nowrap}
+.btn:hover{background:#ecece6;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.btn[aria-pressed="true"]{background:var(--act);color:#fff}
+.btn.lensbtn[aria-pressed="true"]{background:var(--mark);color:var(--ink)}
+.btn .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mark);margin-inline-end:6px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+
+/* ---------- screens ---------- */
+main{scroll-snap-type:y proximity}
+body.present main{scroll-snap-type:y mandatory}
+.screen{min-height:100vh;padding:calc(var(--bar) + 28px) var(--gut) 72px;scroll-snap-align:start;position:relative;display:flex;flex-direction:column}
+.screen + .screen{box-shadow:0 -1px 0 var(--line)}
+.kicker{font-family:var(--f-h);font-size:13px;letter-spacing:.02em;color:var(--ink3);margin-bottom:10px}
+.kicker .num{color:var(--ink2)}
+.h2{font-size:clamp(28px,3.1vw,52px);max-width:22ch}
+.lead{font-size:clamp(16px,1.25vw,21px);color:var(--ink2);max-width:58ch;margin:14px 0 0}
+.src{font-size:12px;color:var(--ink3);margin-top:auto;padding-top:20px}
+.lvl{display:inline-block;font-family:var(--f-h);font-size:11px;padding:1px 6px;border-radius:2px;margin-inline-start:6px;vertical-align:2px;background:var(--wash);color:var(--ink2)}
+.lvl.f{background:#eef0f3}
+.lvl.e{background:var(--mark-soft)}
+.lvl.h{background:#f1e9f6}
+
+/* ---------- lens notes ---------- */
+.lensnote{display:none;position:relative;background:var(--mark-soft);border-inline-start:3px solid var(--mark);padding:10px 14px;font-size:.92em;line-height:1.45;border-radius:0 2px 2px 0}
+.lensnote::before{content:"אדריכלית העיר";display:block;font-family:var(--f-h);font-weight:500;font-size:11px;color:var(--lens);margin-bottom:2px}
+body.lens .lensnote{display:block;animation:pop .5s ease}
+@keyframes pop{0%{background:var(--mark)}100%{background:var(--mark-soft)}}
+.lens-only-screen{display:none}
+body.lens .lens-only-screen{display:flex}
+mark{background:linear-gradient(transparent 55%,var(--mark) 55%);color:inherit;padding:0 2px}
+
+/* ---------- 1 cover ---------- */
+#s1{padding:0;min-height:100vh;color:#fff;justify-content:flex-end}
+#s1 .bg{position:absolute;inset:0;background:#222 url(img/street-bus-fence.jpg) center 55%/cover}
+#s1 .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(20,20,18,.92) 0%,rgba(20,20,18,.55) 45%,rgba(20,20,18,.15) 75%)}
+#s1 .in{position:relative;padding:0 var(--gut) clamp(40px,8vh,96px);display:grid;grid-template-columns:1.618fr 1fr;gap:var(--gut);align-items:end}
+#s1 .kicker{color:#d8d8d0}
+#s1 h1{font-size:clamp(36px,5.2vw,88px);max-width:14ch}
+#s1 .sub{font-size:clamp(17px,1.5vw,24px);color:#e9e9e3;max-width:40ch;margin-top:16px}
+#s1 .by{font-size:13px;color:#c9c9c0;margin-top:22px}
+#s1 .facts{display:flex;flex-direction:column;gap:14px}
+.fact{border-top:1px solid rgba(255,255,255,.35);padding-top:10px}
+.fact .num{font-size:clamp(30px,3vw,52px);font-weight:300;line-height:1}
+.fact div{font-size:14px;color:#deded6}
+#s1 .lensnote{color:var(--ink);margin-top:20px;max-width:46ch}
+.go{display:inline-flex;margin-top:26px;gap:8px}
+.go .btn{background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
+.go .btn:hover{background:rgba(255,255,255,.28)}
+
+/* ---------- 2 problem ---------- */
+.prob-top{display:grid;grid-template-columns:1.618fr 1fr;gap:var(--gut);align-items:end}
+.quote{font-family:var(--f-q);font-size:clamp(18px,1.6vw,26px);line-height:1.45;color:var(--ink);border-inline-start:2px solid var(--ink);padding-inline-start:16px}
+.quote cite{display:block;font-family:var(--f-b);font-style:normal;font-size:13px;color:var(--ink3);margin-top:8px}
+.gaps{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:clamp(24px,5vh,56px)}
+.gap{background:var(--wash);padding:18px 16px 16px;border-radius:2px;display:flex;flex-direction:column;gap:8px;min-height:220px}
+.gap .ix{font-family:var(--f-n);font-size:13px;color:var(--bad)}
+.gap h3{font-size:clamp(17px,1.35vw,23px);font-weight:400}
+.gap p{margin:0;font-size:.93em;color:var(--ink2)}
+.gap .who{margin-top:auto;font-size:12px;color:var(--ink3)}
+.gap.hot{background:var(--bad-soft)}
+.gap .lensnote{margin-top:6px}
+
+/* ---------- 3 standard ---------- */
+.std{display:grid;grid-template-columns:1.618fr 1fr;gap:var(--gut);margin-top:24px;flex:1;min-height:0}
+.stage{position:relative;background:var(--wash);border-radius:2px;overflow:hidden;min-height:52vh}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s}
+.stage img.contain{object-fit:contain;background:#fff;padding:18px}
+.stage .cap{position:absolute;inset:auto 0 0 0;padding:40px 20px 16px;background:linear-gradient(to top,rgba(20,20,18,.85),transparent);color:#fff}
+.stage .cap h3{font-size:clamp(20px,1.8vw,30px)}
+.stage .cap p{margin:6px 0 0;font-size:.95em;color:#e6e6df;max-width:60ch}
+.conds{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.conds button{width:100%;text-align:start;border:0;background:transparent;padding:9px 12px;border-radius:2px;cursor:pointer;display:grid;grid-template-columns:28px 1fr;gap:6px;align-items:baseline;transition:background .2s}
+.conds button:hover{background:var(--wash)}
+.conds button[aria-selected="true"]{background:var(--act);color:#fff}
+.conds button[aria-selected="true"] .num{color:#cfcfc8}
+.conds .num{color:var(--ink3);font-size:13px}
+.conds .t{font-family:var(--f-h);font-size:clamp(15px,1.1vw,18px)}
+.side{display:flex;flex-direction:column;gap:14px}
+.side .lensnote{font-size:.88em}
+.metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:22px}
+.metric{border-top:2px solid var(--ink);padding-top:8px}
+.metric .num{font-size:clamp(24px,2.2vw,40px);font-weight:300;line-height:1.05}
+.metric div{font-size:13px;color:var(--ink2)}
+.catbtn{align-self:flex-start}
+
+/* ---------- catalog drawer ---------- */
+.drawer{position:fixed;inset:0;z-index:80;background:rgba(30,30,28,.4);display:none}
+.drawer.open{display:block}
+.drawer .panel{position:absolute;inset:var(--bar) 0 0 0;background:#fff;overflow:auto;padding:24px var(--gut) 48px}
+.drawer .head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:20px}
+.card{background:var(--wash);border-radius:2px;overflow:hidden;display:flex;flex-direction:column}
+.card .ph{aspect-ratio:4/3;background:#fff;display:flex;align-items:center;justify-content:center}
+.card .ph img{max-height:100%;object-fit:contain;padding:10px}
+.card .bd{padding:12px 14px 14px}
+.card .code{font-family:var(--f-n);font-size:12px;color:var(--ink3)}
+.card h3{font-size:18px;font-weight:400;margin:2px 0 6px}
+.card p{margin:0;font-size:14px;color:var(--ink2)}
+.card .use{margin-top:8px;font-size:12px;color:var(--ink3)}
+.close{border:0;background:var(--wash);width:36px;height:36px;border-radius:2px;cursor:pointer;font-size:20px;line-height:1}
+table.fence{border-collapse:collapse;width:100%;margin-top:18px;font-size:14px}
+table.fence th,table.fence td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.fence th{font-family:var(--f-h);font-weight:500;color:var(--ink2);font-size:12px}
+table.fence td.num{font-size:15px}
+
+
+/* ---------- street section ---------- */
+.secgrid{display:grid;grid-template-columns:2.618fr 1fr;align-items:start;gap:var(--gut);margin-top:20px;flex:1}
+.secwrap{background:var(--wash);border-radius:2px;position:relative;padding:12px}
+.secwrap svg{width:100%;height:auto;max-height:calc(100vh - 300px);display:block;margin:0 auto}
+.sectools{display:flex;gap:4px;align-items:center}
+.sectools .hint{font-size:12px;color:var(--ink3);margin-inline-start:10px}
+.secpanel{display:flex;flex-direction:column;gap:10px;align-self:start;position:sticky;top:calc(var(--bar) + 20px)}
+.sp-top{display:flex;align-items:baseline;gap:12px;border-top:2px solid var(--ink);padding-top:10px}
+.sp-n{font-size:40px;font-weight:300;line-height:1}
+.sp-pg{font-size:12px;color:var(--ink3)}
+.secpanel h3{font-size:clamp(22px,1.9vw,32px)}
+.sp-dim{font-size:clamp(18px,1.5vw,24px);color:var(--good)}
+.secpanel p{margin:0;color:var(--ink2)}
+.sp-nav{display:flex;gap:6px;margin-top:6px}
+#secSvg .hs{cursor:pointer}
+#secSvg .lensdash{display:none}
+body.lens #secSvg .lensdash{display:inline}
+#secSvg .hs circle{transition:r .2s}
+#secSvg .hs:hover circle.o{r:19}
+#secSvg .hs.on circle.o{fill:var(--act)}
+#secSvg .hs.lensy{display:none}
+body.lens #secSvg .hs.lensy{display:inline}
+#secSvg .night{opacity:0;transition:opacity .6s;pointer-events:none}
+#secSvg.isnight .night{opacity:1}
+@media (max-width:820px){.secgrid{grid-template-columns:1fr}.secpanel{position:static}}
+/* ---------- 4 sync ---------- */
+.sync{display:grid;grid-template-columns:1.618fr 1fr;gap:var(--gut);margin-top:20px;flex:1}
+.diagram{background:var(--wash);border-radius:2px;position:relative;min-height:56vh}
+.diagram svg{width:100%;height:100%;position:absolute;inset:0}
+.diagram .toggle{position:absolute;top:14px;inset-inline-start:14px;display:flex;gap:4px;z-index:2}
+.legend{position:absolute;bottom:12px;inset-inline-start:14px;font-size:12px;color:var(--ink2);display:flex;gap:16px;z-index:2}
+.legend i{display:inline-block;width:22px;height:0;border-top:2px solid;vertical-align:middle;margin-inline-end:6px}
+.recs{display:flex;flex-direction:column;gap:12px}
+.rec{padding:12px 14px;background:var(--good-soft);border-radius:2px}
+.rec h3{font-size:clamp(16px,1.2vw,20px);font-weight:400}
+.rec p{margin:4px 0 0;font-size:.92em;color:var(--ink2)}
+svg .lnk{transition:stroke .4s,stroke-dasharray .4s,opacity .4s}
+svg text{font-family:var(--f-h)}
+
+/* ---------- 5 enforcement timeline ---------- */
+.tl{margin-top:clamp(24px,5vh,56px);position:relative}
+.tl .rail{position:relative;height:2px;background:var(--ink);margin:0 4% 0}
+.gates{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:-9px}
+.gt{position:relative;padding-top:24px}
+.gt::before{content:"";position:absolute;top:0;inset-inline-start:50%;width:16px;height:16px;margin-inline-start:-8px;background:#fff;border:2px solid var(--ink);border-radius:50%}
+.gt h3{font-size:clamp(18px,1.5vw,26px);text-align:center}
+.gt .ph{font-size:12px;color:var(--ink3);text-align:center;margin-bottom:10px}
+.gt ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.gt li{background:var(--wash);padding:9px 12px;border-radius:2px;font-size:.92em}
+.gt li.new{background:var(--good-soft)}
+.gt li .lvl{float:left}
+.enf{display:grid;grid-template-columns:1.618fr 1fr;gap:var(--gut);align-items:end}
+.enf img{border-radius:2px;width:100%;height:34vh;object-fit:cover;object-position:center 22%}
+
+/* ---------- 6 lens ---------- */
+#s6{background:var(--mark-soft)}
+#s6 .kicker{color:var(--lens)}
+.lensgrid{display:grid;grid-template-columns:1.618fr 1fr;gap:var(--gut);margin-top:20px;flex:1}
+.street{background:#fff;border-radius:2px;position:relative;padding:16px;align-self:start}
+.street svg{width:100%;height:auto;display:block}
+.street .stp{position:absolute;top:14px;inset-inline-start:14px;display:flex;gap:4px}
+.street .say{font-size:14px;color:var(--ink2);margin-top:6px}
+.ups{display:flex;flex-direction:column;gap:12px}
+.up{background:#fff;padding:14px 16px;border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.up .ix{font-family:var(--f-n);color:var(--lens);font-size:13px}
+.up h3{font-size:clamp(18px,1.4vw,24px);font-weight:400}
+.up p{margin:4px 0 0;font-size:.92em;color:var(--ink2)}
+.museum{margin-top:14px;font-family:var(--f-q);font-size:clamp(16px,1.25vw,20px);color:var(--ink)}
+.museum span{font-family:var(--f-b);font-size:12px;color:var(--ink3);display:block}
+
+/* ---------- 7 decisions ---------- */
+.dec{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:24px}
+.dc{background:var(--wash);padding:14px 14px 12px;border-radius:2px;display:flex;flex-direction:column;gap:6px;min-height:200px;transition:background .3s}
+.dc .ix{font-family:var(--f-n);font-size:13px;color:var(--ink3)}
+.dc h3{font-size:clamp(16px,1.25vw,21px);font-weight:400}
+.dc p{margin:0;font-size:.9em;color:var(--ink2)}
+.dc .need{font-size:12px;color:var(--ink3)}
+.dc .st{margin-top:auto;display:flex;gap:4px}
+.dc .st button{flex:1;border:0;background:#fff;padding:6px 4px;font-size:12px;font-family:var(--f-h);border-radius:2px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.dc .st button[aria-pressed="true"].y{background:var(--good);color:#fff}
+.dc .st button[aria-pressed="true"].m{background:var(--mark);color:var(--ink)}
+.dc .st button[aria-pressed="true"].n{background:var(--bad);color:#fff}
+.dc.arch{background:var(--mark-soft);display:none}
+body.lens .dc.arch{display:flex}
+.dc.arch .ix{color:var(--lens)}
+.tally{margin-top:16px;font-size:14px;color:var(--ink2)}
+
+/* ---------- prev / next ---------- */
+.pager{position:fixed;bottom:16px;inset-inline-end:var(--gut);z-index:40;display:flex;gap:6px;align-items:center}
+.pager .btn{width:44px;height:40px;padding:0;font-size:18px}
+.pager .where{font-family:var(--f-n);font-size:12px;color:var(--ink3);background:rgba(255,255,255,.9);padding:4px 8px;border-radius:2px}
+
+/* ---------- 3-minute mode ---------- */
+body.short .screen.long{display:none!important}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){
+  .gaps{grid-template-columns:repeat(3,1fr)}
+  .dec{grid-template-columns:repeat(2,1fr)}
+  .metrics{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:820px){
+  .nav{display:none}
+  .home small{display:none}
+  #presentBtn{display:none}
+  .logo img{height:26px}
+  .bar{gap:10px}
+  .home{font-size:13px}
+  .btn{padding:7px 9px;font-size:12px}
+  #s1 .in,.prob-top,.std,.sync,.lensgrid,.enf{grid-template-columns:1fr}
+  .gaps{grid-template-columns:1fr 1fr}
+  .gates{grid-template-columns:1fr 1fr;row-gap:28px}
+  .tl .rail{display:none}
+  .stage,.diagram{min-height:340px}
+  .gap{min-height:0}
+  .dec{grid-template-columns:1fr}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .screen{min-height:auto}
+  #s1{min-height:100svh}
+}
+@media (max-width:520px){
+  .gaps{grid-template-columns:1fr}
+  .gates{grid-template-columns:1fr}
+  .ctrl .btn .lbl-long{display:none}
+}
+@media print{
+  .bar,.pager{display:none}
+  .screen{min-height:auto;page-break-after:always;padding-top:24px}
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a class="logo" href="#s1" title="עיריית אשדוד"><img src="img/logo-ashdod.png" alt="עיריית אשדוד"></a>
+  <a class="home" href="#s1">שיפור המרחב הציבורי באתרי בנייה<small>אשדוד · טיוטה לדיון אצל המנכ"ל</small></a>
+  <nav class="nav" id="nav">
+    <a href="#s1"><span class="n">1</span>כריכה</a>
+    <a href="#s2" class="long-nav"><span class="n">2</span>הבעיה</a>
+    <a href="#s3" class="long-nav"><span class="n">3</span>הסטנדרט</a>
+    <a href="#sx" class="long-nav"><span class="n">4</span>חתך רחוב</a>
+    <a href="#s4" class="long-nav"><span class="n">5</span>סנכרון</a>
+    <a href="#s5" class="long-nav"><span class="n">6</span>אכיפה</a>
+    <a href="#s6" class="lens-only"><span class="n">7</span>הרחוב</a>
+    <a href="#s7"><span class="n">8</span>החלטות</a>
+  </nav>
+  <div class="ctrl">
+    <button class="btn lensbtn" id="lensBtn" aria-pressed="false" title="מציג את הערות אדריכלית העיר במקום שבו הן נוגעות"><span class="dot"></span><span class="lbl-long">עדשת </span>אדריכלית העיר</button>
+    <button class="btn" id="shortBtn" aria-pressed="false" title="משאיר רק את הכריכה, עדשת הרחוב וההחלטות">3 דקות</button>
+    <button class="btn" id="presentBtn" aria-pressed="false" title="מסך מלא, מסך אחד בכל פעם, מעבר בחצים">הצגה</button>
+  </div>
+</header>
+
+<main>
+
+<!-- ========== 1. COVER ========== -->
+<section class="screen" id="s1" data-title="כריכה">
+  <div class="bg" role="img" aria-label="גדר אתר עבודות ממותגת לאורך רחוב עם אוטובוס, מתוך המסמך"></div>
+  <div class="in">
+    <div>
+      <div class="kicker">עיריית אשדוד · מנהלת התחדשות עירונית · טיוטה</div>
+      <h1>ההתחדשות לא צריכה לבוא על חשבון הרחוב</h1>
+      <p class="sub">סטנדרט פיזי מחייב ליזמים, ואכיפה מסונכרנת בין אגפי העירייה.</p>
+      <p class="by">המסמך: ליאור לוי, ראש מנהלת התחדשות עירונית. 24 עמודים, מזוקקים לשמונה מסכים.</p>
+      <div class="lensnote">המסמך מסדיר את <b>האתר</b>. השאלה הבאה היא <b>הרחוב</b>: איך הוא ממשיך לתפקד שלוש שנים, כשפועלים בו כמה אתרים בו־זמנית.</div>
+      <div class="go">
+        <button class="btn" onclick="go(1)">להתחיל</button>
+        <button class="btn" onclick="location.hash='#s7'">ישר להחלטות</button>
+      </div>
+    </div>
+    <div class="facts">
+      <div class="fact"><span class="num">8</span><div>תנאי סף פיזיים בכל אתר</div></div>
+      <div class="fact"><span class="num">5</span><div>פערי סנכרון בין אגפי העירייה</div></div>
+      <div class="fact"><span class="num">10</span><div>אביזרים במפרט הטכני, עם דגם ומק"ט</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 2. PROBLEM ========== -->
+<section class="screen long" id="s2" data-title="הבעיה">
+  <div class="prob-top">
+    <div>
+      <div class="kicker"><span class="num">2</span> · הבעיה</div>
+      <h2 class="h2">התושבים גרים בתוך אתר הבנייה, והעירייה לומדת על האתר מתלונה</h2>
+      <p class="lead">אשדוד מובילה בפרויקטי תמ"א עיבוי וחיזוק. העבודה נעשית <b>"על חי"</b>, בבניינים שבהם ממשיכים לגור משפחות, ילדים ואוכלוסייה מבוגרת.</p>
+    </div>
+    <blockquote class="quote">"חזות עיר ראויה חשובה לא פחות מביצוע הפרויקט עצמו."<cite>מתוך פתח הדבר, עמוד 2</cite></blockquote>
+  </div>
+  <div class="gaps">
+    <article class="gap">
+      <span class="ix">פער 1</span>
+      <h3>הפיקוח העירוני לא רואה את תוכנית ההתארגנות</h3>
+      <p>טופס 2 המאושר נשאר בפיקוח על הבנייה. נוצר <b>"שטח מת"</b> באכיפה.</p>
+      <span class="who">פיקוח עירוני · פיקוח על הבנייה</span>
+    </article>
+    <article class="gap">
+      <span class="ix">פער 2</span>
+      <h3>מנהלות הרובע לא יודעות מתי בניין הופך לאתר</h3>
+      <p>ולא נוכחות בסיור שלפני טופס האכלוס, שבו נבדקת הסביבה הציבורית.</p>
+      <span class="who">מנהלות הרובע</span>
+    </article>
+    <article class="gap">
+      <span class="ix">פער 3</span>
+      <h3>החינוך והמוקד לא יודעים על תמ"א ליד גן</h3>
+      <p>המוקד העירוני מתוודע לאתר לעיתים רק <b>בעקבות תלונת תושבים</b>.</p>
+      <span class="who">מנהל החינוך · מוקד עירוני</span>
+    </article>
+    <article class="gap hot">
+      <span class="ix">פער 4</span>
+      <h3>עומס מצטבר ברחובות שלמים</h3>
+      <p>ריכוז פרויקטים ברובעים מסוימים פוגע בניקיון, בבטיחות ובחזות הרחוב.</p>
+      <div class="lensnote">זו נקודת המינוף. המסמך מאבחן אותה, אבל אף המלצה בפרקים 5 עד 7 לא עונה עליה. <span class="lvl e">הערכה</span></div>
+      <span class="who">רובע · רחוב</span>
+    </article>
+    <article class="gap">
+      <span class="ix">פער 5</span>
+      <h3>מצוקת כוח אדם בפיקוח</h3>
+      <p>היקף הפרויקטים לכל מפקח לא מאפשר בקרה יומיומית בכל אתר.</p>
+      <span class="who">אגף הפיקוח על הבנייה</span>
+    </article>
+  </div>
+  <p class="src">מקור: פרק 2, "תמונת מצב, אתגרים ופערי סנכרון עירוניים", עמוד 3. כל הפערים מוצגים במסמך "להחלטת המנכ"ל". <span class="lvl f">עובדה</span></p>
+</section>
+
+<!-- ========== 3. STANDARD ========== -->
+<section class="screen long" id="s3" data-title="הסטנדרט">
+  <div class="kicker"><span class="num">3</span> · הסטנדרט הפיזי</div>
+  <h2 class="h2">שמונה תנאי סף בכל אתר, לפני שהעבודה עולה על הקרקע</h2>
+  <div class="std">
+    <div class="stage" id="stage">
+      <img id="stageImg" src="img/fence-ashdod-renews.jpg" alt="">
+      <div class="cap"><h3 id="stageT"></h3><p id="stageP"></p></div>
+    </div>
+    <div class="side">
+      <ul class="conds" id="conds" role="tablist"></ul>
+      <div class="lensnote" id="condLens"></div>
+      <button class="btn catbtn" onclick="openCat()">המפרט הטכני: 10 אביזרים וטבלת הגידור</button>
+    </div>
+  </div>
+  <div class="metrics">
+    <div class="metric"><span class="num">1.3 מ'</span><div>רוחב רצועת הליכה, נטו, לכל הפחות</div></div>
+    <div class="metric"><span class="num">25%</span><div>הצמצום המרבי ברוחב ההליכה בזמן העבודות</div></div>
+    <div class="metric"><span class="num">1</span><div>מדרכה נגישה לפחות, ולו בצד אחד של הדרך</div></div>
+    <div class="metric"><span class="num">2 מ'</span><div>גובה נקי מכל מכשול של הגידור מעל המדרכה</div></div>
+    <div class="metric"><span class="num">1.5 מ'</span><div>רוחב מעבר בטוח מקורה בגגון</div></div>
+    <div class="metric"><span class="num">7 ימים</span><div>מרבי להליכה על מצעים מהודקים בלי ריצוף</div></div>
+  </div>
+  <p class="src">מקור: פרק 6, עמוד 4; פרק א, עמודים 7 עד 9; פיגומים וגגון, עמוד 24. <span class="lvl f">עובדה</span></p>
+</section>
+
+<!-- ========== 4. STREET SECTION ========== -->
+<section class="screen long" id="sx" data-title="חתך רחוב">
+  <div class="kicker"><span class="num">4</span> · חתך רחוב</div>
+  <h2 class="h2" style="max-width:34ch">מהבניין עד הכביש: מה המסמך דורש בכל מטר</h2>
+  <div class="secgrid">
+    <div class="secwrap">
+      <div class="sectools">
+        <button class="btn" id="dayBtn" aria-pressed="true">יום</button>
+        <button class="btn" id="nightBtn" aria-pressed="false">לילה</button>
+        <span class="hint">לוחצים על מספר בחתך</span>
+      </div>
+      <svg id="secSvg" viewBox="0 0 1200 530" aria-label="חתך רחוב ליד אתר תמ&quot;א, עם נקודות לחיצה"></svg>
+    </div>
+    <aside class="secpanel" id="secPanel" aria-live="polite">
+      <div class="sp-top"><span class="sp-n num" id="spN">1</span><span class="sp-pg" id="spPg"></span></div>
+      <h3 id="spT"></h3>
+      <div class="sp-dim num" id="spDim"></div>
+      <p id="spP"></p>
+      <div class="lensnote" id="spL"></div>
+      <div class="sp-nav"><button class="btn" onclick="secStep(-1)" aria-label="הנקודה הקודמת">&#8594; הקודמת</button><button class="btn" onclick="secStep(1)" aria-label="הנקודה הבאה">הבאה &#8592;</button></div>
+    </aside>
+  </div>
+  <p class="src">החתך הוא המחשה של הדרישות, לא תוכנית. המידות מהמסמך, בקנה מידה משוער. נקודה בצהוב: מופיעה רק בעדשת אדריכלית העיר.</p>
+</section>
+
+<!-- ========== 4. SYNC ========== -->
+<section class="screen long" id="s4" data-title="סנכרון">
+  <div class="kicker"><span class="num">5</span> · סנכרון בין האגפים</div>
+  <h2 class="h2">תוכנית ההתארגנות צריכה להגיע לכל מי שפוגש את האתר</h2>
+  <div class="sync">
+    <div class="diagram">
+      <div class="toggle">
+        <button class="btn" id="tNow" aria-pressed="true">היום</button>
+        <button class="btn" id="tNew" aria-pressed="false">לפי המסמך</button>
+        <button class="btn lensbtn lens-inline" id="tGis" aria-pressed="false" style="display:none">שכבה עירונית אחת</button>
+      </div>
+      <svg id="syncSvg" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid meet" aria-label="תרשים זרימת המידע בין אגפי העירייה"></svg>
+      <div class="legend"><span><i style="border-color:var(--bad);border-top-style:dashed"></i>המידע לא מגיע</span><span><i style="border-color:var(--good)"></i>המידע משותף אוטומטית</span></div>
+    </div>
+    <div class="recs">
+      <div class="rec"><h3>מערך מידע משותף</h3><p>כל תוכנית התארגנות שמאושרת בפיקוח על הבנייה משותפת <b>אוטומטית ומיידית</b> עם הפיקוח העירוני, מנהלות הרובע, המוקד והאגפים.</p></div>
+      <div class="rec"><h3>אכיפה משולבת</h3><p>צוותי משימה משותפים לשני אגפי הפיקוח, כדי שלא יישארו <b>"שטחים אפורים"</b>.</p></div>
+      <div class="rec"><h3>תגבור בקרה במימון אגרות</h3><p>גורמי עזר מוסמכים בשטח, במימון קרן ייעודית מקנסות או מאגרות התארגנות.</p></div>
+      <div class="lensnote">הצעד הבא: <b>שכבת GIS אחת של אתרים פעילים</b>, עם תאריכי התחלה וסיום, שלב נוכחי ומקטעי רחוב מושפעים. אותה שכבה משרתת את הפיקוח, הרובע, החינוך, המוקד, ואת תכנון העומס. גרסה ציבורית שלה מורידה פניות למוקד. <span class="lvl e">הערכה</span></div>
+    </div>
+  </div>
+  <p class="src">מקור: פרק 2 ופרק 7, עמודים 3 ו-4. <span class="lvl f">עובדה</span></p>
+</section>
+
+<!-- ========== 5. ENFORCEMENT ========== -->
+<section class="screen long" id="s5" data-title="אכיפה">
+  <div class="enf">
+    <div>
+      <div class="kicker"><span class="num">6</span> · אכיפה לאורך חיי האתר</div>
+      <h2 class="h2">כשהיזם יודע שיש נוכחות כמעט יומית, האתר נראה אחרת</h2>
+      <p class="lead">האכיפה נשענת על תנאי ההיתר, רישיון העבודה וחוקי העזר. לכל שלב בחיי האתר יש שער, ובכל שער העירייה יכולה לדרוש.</p>
+    </div>
+    <img src="img/fences-park.jpg" alt="גדר ממותגת של העירייה לאורך פארק, מתוך המסמך">
+  </div>
+  <div class="tl">
+    <div class="rail"></div>
+    <div class="gates">
+      <div class="gt">
+        <h3>היתר</h3><div class="ph">לפני הכול</div>
+        <ul>
+          <li class="new">תנאים מחמירים בהיתר ובסעיפים הגנריים בפרוטוקול</li>
+          <li class="new">הפקת המיתוג כתנאי לרישיון העבודה</li>
+          <li class="lensnote">נקודת המינוף: כאן תוכנית ההתארגנות עוברת עין תכנונית, וכאן לעירייה עוד יש כוח. <span class="lvl e">הערכה</span></li>
+        </ul>
+      </div>
+      <div class="gt">
+        <h3>טופס 2</h3><div class="ph">גידור והתארגנות</div>
+        <ul>
+          <li class="new">אישור גידור <b>תחום בזמן</b>: היו יזמים שגידרו ועלו לקרקע אחרי שנה</li>
+          <li class="new">אישור חשמלאי מוסמך לתאורת המעברים</li>
+        </ul>
+      </div>
+      <div class="gt">
+        <h3>ביצוע</h3><div class="ph">שנתיים עד ארבע</div>
+        <ul>
+          <li class="new">נוכחות פיקוח כמעט יומית, קנסות וסנקציות</li>
+          <li class="new">הקנסות לקרן ייעודית למטרה ציבורית <span class="lvl h">חוו"ד משפטית</span></li>
+          <li class="lensnote">חזק במקל, חסר בגזר. הצעה: ציון אתר בכל ביקור, שמתפרסם על הגדר ובמפה, כמו ב-Considerate Constructors Scheme בבריטניה. <span class="lvl e">הערכה</span></li>
+        </ul>
+      </div>
+      <div class="gt">
+        <h3>טופס 4</h3><div class="ph">מסירה</div>
+        <ul>
+          <li class="new">אישור תשלום הקנסות כתנאי לטופס 4 <span class="lvl h">חוו"ד משפטית</span></li>
+          <li class="lensnote">חסר שלב ההשבה: תיעוד מצב קיים לפני העבודה, והחזרה אליו לפני טופס 4, באישור נציג הרובע ואדריכלות העיר. <span class="lvl e">הערכה</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <p class="src">מקור: פרקים 4, 6 ו-7, עמודים 3 עד 5; חלק ד, עמוד 17. ירוק: הצעת המסמך. <span class="lvl f">עובדה</span></p>
+</section>
+
+<!-- ========== 6. LENS ========== -->
+<section class="screen lens-only-screen" id="s6" data-title="הרחוב">
+  <div class="kicker"><span class="num">7</span> · עדשת אדריכלית העיר</div>
+  <h2 class="h2">המסמך מסדיר את האתר, אבל עדיין לא את הרחוב</h2>
+  <p class="lead">כל אתר יכול לעמוד בתקן, והרחוב עדיין יקרוס. היחידה של המסמך היא המגרש. היחידה שמציעה אדריכלות העיר היא <mark>מקטע הרחוב, מצומת לצומת</mark>.</p>
+  <div class="lensgrid">
+    <div class="street">
+      <div class="stp">
+        <button class="btn" data-n="1" aria-pressed="false">אתר אחד</button>
+        <button class="btn" data-n="3" aria-pressed="true">שלושה אתרים</button>
+      </div>
+      <svg id="streetSvg" viewBox="0 0 900 390" aria-label="מקטע רחוב בין שני צמתים עם אתרי בנייה ומסלול הולכי רגל"></svg>
+      <p class="say" id="streetSay"></p>
+    </div>
+    <div class="ups">
+      <div class="up"><span class="ix">שדרוג 1</span><h3>מעמד מחייב</h3><p>פרק א מוצג היום כ"סיעור מוחות". לעגן אותו כ<b>הנחיות מרחביות</b> של הוועדה המקומית, ואת תוכנית ההתארגנות כמסמך שעובר בקרת עיצוב בהיתר. <span class="lvl h">הסעיף החוקי לבדיקה</span></p></div>
+      <div class="up"><span class="ix">שדרוג 2</span><h3>עומס מצטבר</h3><p>שני אתרים או יותר במקטע אחד הופכים אותו ל<b>"מקטע עומס"</b>: תוכנית רצף הליכה אחת, מתאם רחוב, ושטח התארגנות משותף. <span class="lvl e">הסף: הצעה לכיול</span></p></div>
+      <div class="up"><span class="ix">שדרוג 3</span><h3>מדדים ופיילוט</h3><p>אין במסמך מדד הצלחה אחד. קו בסיס, חמישה מדדים רבעוניים, ו<b>פיילוט של 6 חודשים ברובע אחד</b>. <span class="lvl e">הצעה</span></p></div>
+      <p class="museum">מוזיאון בשיפוץ שנשאר פתוח לא מסתיר את העבודה. הוא מציג אותה: חלון לחדר השימור, שלט "מה קורה כאן", ומסלול מבקרים ברור.<span>חיבור מתחום רחוק: כך אתר תמ"א יכול לפנות לרחוב</span></p>
+    </div>
+  </div>
+  <p class="src">מקור: הביקורת המקצועית של אדריכלית העיר, 3.12.2026. המספרים בה הם הצעות לדיון, לא תקן קיים.</p>
+</section>
+
+<!-- ========== 7. DECISIONS ========== -->
+<section class="screen" id="s7" data-title="החלטות">
+  <div class="kicker"><span class="num">8</span> · שולחן ההחלטות</div>
+  <h2 class="h2" id="decH" style="max-width:40ch">חמש החלטות שהמסמך מביא למנכ"ל</h2>
+  <div class="dec" id="dec">
+    <div class="dc" data-k="d1"><span class="ix">1</span><h3>לאמץ את הסטנדרט הפיזי כתנאי סף מחייב</h3><p>שמונת התנאים, בהיתר וברישיון העבודה, לכל יזם וקבלן.</p><span class="need">אחראי: פיקוח על הבנייה</span></div>
+    <div class="dc" data-k="d2"><span class="ix">2</span><h3>לשתף כל תוכנית התארגנות אוטומטית</h3><p>עם הפיקוח העירוני, מנהלות הרובע, המוקד והאגפים.</p><span class="need">נדרש: נוהל ממוחשב</span></div>
+    <div class="dc" data-k="d3"><span class="ix">3</span><h3>להקים אכיפה משולבת</h3><p>צוותי משימה או תחומי אחריות משלימים לשני אגפי הפיקוח.</p><span class="need">נדרש: הגדרת סמכויות</span></div>
+    <div class="dc" data-k="d4"><span class="ix">4</span><h3>קרן ייעודית מקנסות ואגרות</h3><p>לתגבור הבקרה בשטח בגורמי עזר מוסמכים.</p><span class="need">נדרש: חוות דעת משפטית</span></div>
+    <div class="dc" data-k="d5"><span class="ix">5</span><h3>תשלום קנסות כתנאי לטופס 4</h3><p>ובחינת הנחה או פטור באגרת השילוט לגדר המדברת.</p><span class="need">נדרש: חוות דעת משפטית, גזבר</span></div>
+    <div class="dc arch" data-k="a1"><span class="ix">6 · אדריכלית העיר</span><h3>מעמד של הנחיות מרחביות</h3><p>פרק א מחייב בהיתר, ותוכנית ההתארגנות נבחנת גם ברצף ההליכה ובחזות הרחוב.</p><span class="need">נדרש: אימות הסעיף החוקי, ועדה מקומית</span></div>
+    <div class="dc arch" data-k="a2"><span class="ix">7 · אדריכלית העיר</span><h3>ניהול עומס לפי מקטע רחוב</h3><p>סף אתרים פעילים, מתאם רחוב, וטיפולוגיית רחוב בטבלת הגידור.</p><span class="need">נדרש: נתוני אתרים פעילים לכיול</span></div>
+    <div class="dc arch" data-k="a3"><span class="ix">8 · אדריכלית העיר</span><h3>פיילוט ברובע אחד, עם מדדים</h3><p>6 חודשים, קו בסיס, דוח מדדים למנכ"ל, ואז הרחבה להיתרים חדשים.</p><span class="need">נדרש: בחירת רובע</span></div>
+  </div>
+  <p class="tally" id="tally"></p>
+  <p class="src">הסימון בכרטיסים נשמר רק בדפדפן הזה, לשימושך בזמן הפגישה.</p>
+</section>
+
+</main>
+
+<!-- catalog drawer -->
+<div class="drawer" id="cat" role="dialog" aria-label="המפרט הטכני">
+  <div class="panel">
+    <div class="head">
+      <button class="close" onclick="closeCat()" aria-label="סגירה">×</button>
+      <h2 style="font-size:clamp(22px,2vw,32px)">המפרט הטכני: אביזרים לפי תפקיד</h2>
+      <div class="tabs" id="catTabs"></div>
+    </div>
+    <div class="lensnote" style="margin-top:14px">הטבלה נקראת "התאמת מפרט גידור לפי סוג פרויקט <b>ורחוב</b>", אבל מסווגת רק לפי L, M, S. חסר הציר השני: רחוב מסחרי, רחוב ליד מוסד חינוך או בריאות, ורחוב מגורים. וחסרה הגנה על <b>עצי רחוב</b>. <span class="lvl e">הערכה</span></div>
+    <div id="catBody"></div>
+  </div>
+</div>
+
+<div class="pager">
+  <span class="where" id="where">1 / 7</span>
+  <button class="btn" onclick="go(-1)" aria-label="המסך הקודם" title="הקודם">&#8594;</button>
+  <button class="btn" onclick="go(1)" aria-label="המסך הבא" title="הבא">&#8592;</button>
+</div>
+
+<script>
+/* ---------- data: 8 conditions ---------- */
+const CONDS=[
+ {t:'גדר מדברת',img:'fence-ashdod-renews.jpg',p:'גדר קשיחה, אחידה ואסתטית, שמשלבת מידע עירוני (חזון הרובע, ההתחדשות) לצד הדמיות היזם. לא איסכורית.',
+  lens:'הגדר היא <b>חזית הרחוב לשנתיים עד ארבע שנים</b>, לא רק משטח פרסום. הצעה לדיון: עד שליש ליזם, שליש לעירייה ולקהילה, חלון מבט כל 15 מ\', ושדה ראייה פתוח בפינות. <span class="lvl e">הצעה</span>'},
+ {t:'אישור גידור תחום בזמן',img:'fence-strip.jpg',contain:1,p:'היו מקרים שיזם גידר ועלה לקרקע אחרי שנה, והדיירים היו "כלואים" מאחורי גדר בלי עבודה.',
+  lens:'הבית ממשיך להיות בית: מספר בית קריא, גישה לתיבות דואר ולפחים, ותאורה בכניסה. <span class="lvl e">הערכה</span>'},
+ {t:'שלט עם איש קשר 24/7',img:'aframe-signs.jpg',p:'שלט בולט לרחוב עם טלפון ודוא"ל של מנהל העבודה ונציג פניות הציבור. שלט פרויקט בגודל 1.5 על 1.5 מ\' לפחות.',
+  lens:'ערוץ תלונה אחד: קוד על כל גדר שמוביל למוקד העירוני עם מספר האתר. כך המוקד יודע על האתר מראש, ולא מתלונה. <span class="lvl e">הצעה</span>'},
+ {t:'תאורת מעברים',img:'truss.jpg',p:'הגברת תאורה בכל המעברים הציבוריים והזמניים, באישור חתום של חשמלאי מוסמך, כתנאי בשלב טופס 2.',
+  lens:'באשדוד, מעבר עוקף בלי צל בקיץ הוא מכשול בפני עצמו לקשישים. הגגון יכול לשמש גם הצללה. <span class="lvl e">הערכה</span>'},
+ {t:'מעקות בכניסה פעילה',img:'fence-sections.png',contain:1,p:'שרוולי כניסה מוגנים ומעקות קשיחים שמפרידים לגמרי בין נתיב הדיירים לאזור העבודות.',
+  lens:'הרצף נבדק היום אתר אחר אתר. שני אתרים סמוכים, כל אחד תקין, יכולים לשלוח הולכי רגל לחצות את הכביש פעמיים ב-80 מ\'. <span class="lvl e">הערכה</span>'},
+ {t:'קירוי הכניסה וגגון',img:'canopy.jpg',contain:1,p:'גגון בטיחות לאורך המעבר הציבורי, ברוחב 1.5 מ\' נטו לפחות, עמודים עטופים בציפוי רך.',
+  lens:'לבחון גגון רציף לאורך כל החזית ברחוב מסחרי או ליד מוסד חינוך, ולא רק בכניסה. <span class="lvl e">הצעה</span>'},
+ {t:'מעבר בטוח בכניסה',img:'b1-bridge.jpg',contain:1,p:'גשרון, רפסודה או לוח כיסוי בכל כניסה חפורה, עם מאחזי יד לקשישים ולאנשים עם מוגבלות.',
+  lens:'לעיוורים ולקויי ראייה חסרים קו הנחיה רציף לאורך הגדר וניגוד צבעים בשינוי מפלס. <span class="lvl h">לאמת מול תקנות הנגישות</span>'},
+ {t:'כיסוי הבניין והפיגום',img:'fence-skirt-brand.jpg',p:'עטיפת הפיגום בבד רשת צפופה נגד אבק ונפילת חומרים, ועמודי פיגום עטופים בציפוי רך במפלס הרחוב.',
+  lens:'חסרה הגנה על <b>עצי רחוב</b>: גידור אזור השורשים, איסור אחסון בתחומו, ותיעוד לפני תחילת העבודה. <span class="lvl e">הערכה</span>'}
+];
+const condsEl=document.getElementById('conds');
+CONDS.forEach((c,i)=>{const li=document.createElement('li');li.innerHTML=`<button role="tab" aria-selected="${i===0}" data-i="${i}"><span class="num">${i+1}</span><span class="t">${c.t}</span></button>`;condsEl.appendChild(li)});
+function showCond(i){
+  const c=CONDS[i],img=document.getElementById('stageImg');
+  img.style.opacity=0;
+  setTimeout(()=>{img.src='img/'+c.img;img.className=c.contain?'contain':'';img.alt=c.t;img.style.opacity=1},180);
+  document.getElementById('stageT').textContent=c.t;
+  document.getElementById('stageP').textContent=c.p;
+  document.getElementById('condLens').innerHTML=c.lens;
+  condsEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.i==i));
+}
+condsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)showCond(+b.dataset.i)});
+showCond(0);
+
+/* ---------- catalog ---------- */
+const CAT={
+ 'גידור':[
+  {c:'א1',t:'גדר משולבת: חצאית פח ורשת',img:'a1-fence.jpg',p:'גובה כ-2 מ\', אפור RAL 7035. משקל יחידה 25 ק"ג לפחות.',u:'M / L · שמשונית 1 על 2.5 מ\' בברגים'},
+  {c:'א2',t:'גדר רשת מחוזקת עם מסך הסתרה',img:'a2-fence.jpg',p:'גובה כ-2 מ\', מסך פלריג אטום בגובה 1 מ\'. משקל יחידה 21 ק"ג לפחות.',u:'M / L · שמשונית באזיקונים'},
+  {c:'א4',t:'גדר ניידת מפלסטיק',img:'a4-plastic.png',p:'גובה כ-1 מ\' עם מחזיר אור, צהוב או כתום. ליום עבודה או בנוכחות שומר.',u:'S'},
+  {c:'א5',t:'גדר מתקפלת',img:'a5-folding.jpg',p:'גובה כ-1 מ\' עם מחזיר אור, לחסימה זמנית בעבודת תחזוקה או שבר.',u:'S'},
+  {c:'א6',t:'חצובה',img:'a6-tripod.jpg',p:'גובה כ-1 מ\', רוחב 60 ס"מ, אלומיניום. נושאת מדבקת מיתוג.',u:'S · עבודות קצרות שאינן מגודרות'}],
+ 'נגישות':[
+  {c:'ב1',t:'גשרון נייד',img:'b1-bridge.jpg',p:'גשר קל ומתפרק עם מעקה, מעל חפירה או בכניסה חפורה לבניין.',u:'צהוב או כתום · מוצר מדף'},
+  {c:'ב2',t:'רמפה ניידת',img:'b2-ramp.jpg',p:'מודולרית, מכוונת גובה, עמידה בהחלקה, בין המיסעה למדרכה.',u:'צהוב או כתום · מוצר מדף'},
+  {c:'ב3',t:'לוח כיסוי מפוליאתילן',img:'b3-cover.jpg',p:'לכיסוי כניסה, בור או תעלה, בלי מדרגה. נושא עד 3.5 טון.',u:'צהוב או שחור'}],
+ 'תשתיות זמניות':[
+  {c:'ג1',t:'אגד רב תכליתי',img:'truss.jpg',p:'מעבר עילי של תשתיות, תאורה, רמזורים ותמרורים. גובה 2 עד 4 מ\'.',u:'חתך לפי עומס'},
+  {c:'ג3',t:'בסיס כובד מוקטן',img:'ballast.jpg',p:'יסוד טרומי בלי חפירה, 40 על 60 על 60 ס"מ, 0.5 טון לעמוד של 4 מ\'.',u:'לבן עם פסים מחזירי אור'}],
+ 'מיתוג':[
+  {c:'ד1',t:'גדר לוקובונד ממותגת',img:'fence-elevation.jpg',p:'מדבקה בהתאם למידות הגדר, עם הדמיות ומידע על הפרויקט, באישור הדוברות.',u:'L · גדר לכיוון רחוב, שביל או שצ"פ'},
+  {c:'ד2',t:'מיתוג גדר חצאית',img:'fence-skirt-brand.jpg',p:'1 על 2.5 מ\', שמשונית, בכל גידור היקפי וכל גדר שלישית.',u:'M / L · מתוך "מיתוג אשדוד"'},
+  {c:'ד3',t:'מיתוג חצובה',img:'a6-tripod.jpg',p:'70 על 100 ס"מ, מול כיוון העוברים והשבים.',u:'S'}]
+};
+const tabsEl=document.getElementById('catTabs'),bodyEl=document.getElementById('catBody');
+function showCat(k){
+  tabsEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+  let h='<div class="cards">'+CAT[k].map(x=>`<div class="card"><div class="ph"><img src="img/${x.img}" alt="${x.t}"></div><div class="bd"><span class="code">מפרט ${x.c}</span><h3>${x.t}</h3><p>${x.p}</p><div class="use">${x.u}</div></div></div>`).join('')+'</div>';
+  if(k==='גידור')h+=`<table class="fence"><tr><th>פרויקט</th><th>משך</th><th>גדר</th><th>מיתוג</th></tr>
+  <tr><td class="num">L</td><td>מעל שנה, תמ"א או פרויקט לאומי</td><td>לוקובונד, משולבת או רשת מחוזקת</td><td>מדבקה ממותגת מול הדוברות</td></tr>
+  <tr><td class="num">M</td><td>עד שנה, פרויקט עירוני</td><td>משולבת, רשת מחוזקת או רשת על מעקה טרום</td><td>שמשונית 1 על 2.5 מ'</td></tr>
+  <tr><td class="num">S</td><td>עד חודש, אחזקה וחירום</td><td>פלסטיק, מתקפלת או חצובה</td><td>מדבקה על החצובה</td></tr></table>`;
+  bodyEl.innerHTML=h;
+}
+Object.keys(CAT).forEach(k=>{const b=document.createElement('button');b.className='btn';b.dataset.k=k;b.textContent=k;b.onclick=()=>showCat(k);tabsEl.appendChild(b)});
+function openCat(){document.getElementById('cat').classList.add('open');showCat('גידור')}
+function closeCat(){document.getElementById('cat').classList.remove('open')}
+document.getElementById('cat').addEventListener('click',e=>{if(e.target.id==='cat')closeCat()});
+
+/* ---------- sync diagram ---------- */
+const NODES=[
+ {id:'src',x:400,y:260,t:['פיקוח על הבנייה','תוכנית התארגנות · טופס 2'],main:1},
+ {id:'a',x:400,y:70,t:['פיקוח עירוני','המרחב הציבורי']},
+ {id:'b',x:650,y:160,t:['מנהלות הרובע','היערכות ומענה לתושב']},
+ {id:'c',x:650,y:380,t:['מוקד עירוני','לומד היום מתלונות']},
+ {id:'d',x:150,y:380,t:['מנהל החינוך','גנים ובתי ספר']},
+ {id:'e',x:150,y:160,t:['אגפי העירייה','דרכים, מאור, גינון']}
+];
+let syncMode='now';
+function drawSync(){
+  const s=document.getElementById('syncSvg');let h='';
+  const src=NODES[0];
+  NODES.slice(1).forEach(n=>{
+    let col,dash,op=1;
+    if(syncMode==='now'){col='var(--bad)';dash='6 6'}
+    else{col='var(--good)';dash='0'}
+    const mx=(src.x+n.x)/2,my=(src.y+n.y)/2;
+    h+=`<line class="lnk" x1="${src.x}" y1="${src.y}" x2="${n.x}" y2="${n.y}" stroke="${col}" stroke-width="2.5" stroke-dasharray="${dash}"/>`;
+    if(syncMode==='now')h+=`<g transform="translate(${mx},${my})"><circle r="11" fill="#fff" stroke="var(--bad)" stroke-width="2"/><path d="M-5,-5L5,5M5,-5L-5,5" stroke="var(--bad)" stroke-width="2"/></g>`;
+  });
+  if(syncMode==='gis'){
+    h+=`<ellipse cx="400" cy="230" rx="330" ry="215" fill="none" stroke="var(--mark)" stroke-width="10" opacity=".7"/><text x="400" y="478" text-anchor="middle" font-size="15" fill="var(--lens)">שכבה עירונית אחת: אתרים, תאריכים, שלב ומקטעי רחוב</text>`;
+  }
+  NODES.forEach(n=>{
+    const w=n.main?210:170,hh=n.main?64:54;
+    h+=`<g transform="translate(${n.x-w/2},${n.y-hh/2})"><rect width="${w}" height="${hh}" rx="2" fill="${n.main?'var(--act)':'#fff'}" style="filter:drop-shadow(0 1px 2px rgba(0,0,0,.12))"/>
+    <text x="${w/2}" y="${hh/2-4}" text-anchor="middle" font-size="${n.main?18:16}" fill="${n.main?'#fff':'var(--ink)'}">${n.t[0]}</text>
+    <text x="${w/2}" y="${hh/2+16}" text-anchor="middle" font-size="12" fill="${n.main?'#cfcfc8':'var(--ink3)'}">${n.t[1]}</text></g>`;
+  });
+  s.innerHTML=h;
+  ['tNow','tNew','tGis'].forEach(id=>document.getElementById(id).setAttribute('aria-pressed',(id==='tNow'&&syncMode==='now')||(id==='tNew'&&syncMode==='new')||(id==='tGis'&&syncMode==='gis')));
+}
+document.getElementById('tNow').onclick=()=>{syncMode='now';drawSync()};
+document.getElementById('tNew').onclick=()=>{syncMode='new';drawSync()};
+document.getElementById('tGis').onclick=()=>{syncMode='gis';drawSync()};
+drawSync();
+
+/* ---------- street segment ---------- */
+let sites=3;
+function drawStreet(){
+  const s=document.getElementById('streetSvg');let h='';
+  // road & sidewalks
+  h+=`<rect x="0" y="150" width="900" height="90" fill="#e9e9e3"/>`;
+  h+=`<rect x="0" y="110" width="900" height="40" fill="#f6f6f2"/><rect x="0" y="240" width="900" height="40" fill="#f6f6f2"/>`;
+  h+=`<line x1="0" y1="195" x2="900" y2="195" stroke="#fff" stroke-width="3" stroke-dasharray="22 18"/>`;
+  // junctions
+  [[0,'צומת'],[900,'צומת']].forEach(([x,t])=>{h+=`<rect x="${x===0?0:860}" y="40" width="40" height="300" fill="#dcdcd5"/><text x="${x===0?20:880}" y="30" text-anchor="middle" font-size="13" fill="var(--ink3)">${t}</text>`});
+  // buildings top row
+  const xs=[120,330,560];
+  for(let i=0;i<4;i++){const bx=70+i*200;h+=`<rect x="${bx}" y="40" width="150" height="66" fill="#fff" stroke="#cfcfc8"/>`}
+  for(let i=0;i<4;i++){const bx=70+i*200;h+=`<rect x="${bx}" y="284" width="150" height="66" fill="#fff" stroke="#cfcfc8"/>`}
+  const active=sites===1?[1]:[0,1,2];
+  active.forEach(i=>{const bx=70+i*200;h+=`<rect x="${bx-6}" y="36" width="162" height="114" fill="none" stroke="var(--bad)" stroke-width="3"/><text x="${bx+75}" y="78" text-anchor="middle" font-size="14" fill="var(--bad)">אתר ${i+1}</text>`});
+  // pedestrian path
+  let path;
+  if(sites===1){path='M 840 130 L 300 130 C 280 130 280 262 260 262 L 240 262 C 222 262 222 130 200 130 L 60 130'}
+  else{path='M 840 130 L 690 130 C 670 130 670 262 650 262 L 60 262'}
+  h+=`<path d="${path}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>`;
+  if(sites===1){h+=`<circle cx="270" cy="196" r="13" fill="var(--good)"/><text x="270" y="201" text-anchor="middle" font-size="13" fill="#fff">1</text>`}
+  else{h+=`<circle cx="660" cy="196" r="13" fill="var(--bad)"/><text x="660" y="201" text-anchor="middle" font-size="13" fill="#fff">!</text>`;
+       h+=`<text x="450" y="378" text-anchor="middle" font-size="13" fill="var(--bad)">הצד השני: חנייה, פריקה ופחים של שלושה אתרים</text>`}
+  h+=`<text x="830" y="124" text-anchor="end" font-size="12" fill="var(--ink2)">הולך רגל</text>`;
+  s.innerHTML=h;
+  document.getElementById('streetSay').innerHTML=sites===1
+   ?'<b>אתר אחד:</b> הסטה קצרה ותקינה. המסמך מטפל במצב הזה היטב.'
+   :'<b>שלושה אתרים במקטע:</b> כל אתר עומד בתקן, אבל הולך הרגל נשלח לצד השני לכל אורך המקטע, ושם מצטבר העומס. <span class="lvl e">המחשה, לא מדידה</span>';
+  document.querySelectorAll('.stp .btn').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===sites));
+}
+document.querySelectorAll('.stp .btn').forEach(b=>b.onclick=()=>{sites=+b.dataset.n;drawStreet()});
+drawStreet();
+
+/* ---------- street section ---------- */
+const G=430; // ground line
+const SEC=[
+ {x:948,y:120,t:'פיגום עטוף',pg:'עמוד 24',dim:'ת"י 1130',p:'פיגום שאושר לפי התקן, עטוף בבד רשת צפופה נגד אבק ונפילת חומרים. בחורף פותחים פתחים לפי הנחיית ממונה הבטיחות. עמודי הפיגום במפלס הרחוב עטופים בציפוי רך.',l:'הדיירים חיים מאחורי הרשת שנתיים עד ארבע. כדאי לבחון רשת שמשאירה אור ומבט מהחלונות. <span class="lvl e">הערכה</span>'},
+ {x:915,y:236,t:'גגון בטיחות',pg:'עמוד 24',dim:'1.5 מ\' לפחות',p:'קירוי לאורך מעבר ציבורי הגובל במגרש, עם עמודים עטופים בציפוי רך. בבניין מאוכלס: גגון של 1.5 מ\' לפחות סביב תקרת הקומה העליונה הקיימת.',l:'באשדוד הגגון יכול לשמש גם הצללה למעבר העוקף, אם רוחבו ורציפותו מתוכננים לכך. <span class="lvl e">הערכה</span>'},
+ {x:928,y:404,t:'כניסה פעילה ומעבר בטוח',pg:'עמודים 4 ו-14',dim:'עד 3.5 טון',p:'שרוול כניסה מוגן, מעקות קשיחים, קירוי, ומעבר בטוח מעל הכניסה החפורה: גשרון עם מאחזי יד או לוח כיסוי בלי מדרגה.',l:'הבית ממשיך להיות בית: מספר בית קריא מהרחוב, גישה לתיבות דואר ולפחים, ותאורה. הכניסה צריכה להרגיש כמו דלת, לא כמו מנהרה. <span class="lvl e">הערכה</span>'},
+ {x:880,y:300,t:'גדר מדברת',pg:'עמודים 11 ו-17',dim:'כ-2 מ\' גובה',p:'גדר קשיחה ואחידה, לא איסכורית. נקי מכל מכשול עד גובה 2 מ\', התמיכות לא בולטות למדרכה, והשערים נפתחים פנימה, אל שטח העבודה.',l:'הגדר היא חזית הרחוב. הצעה לדיון: חלון מבט שקוף בגובה העין כל 15 מ\', ושדה ראייה פתוח בפינות. <span class="lvl e">הצעה</span>'},
+ {x:870,y:500,t:'רצועת דופן',pg:'עמוד 7',dim:'30 ס"מ',p:'רצועה צמודה לרצועת ההליכה, לביסוס הגידור ולעמודים בקוטר של עד 3 אינץ\', בתנאי שלא יבלטו אל ההליכה.',l:''},
+ {x:804,y:500,t:'רצועת הליכה',pg:'עמוד 8',dim:'1.3 מ\' נטו לפחות',p:'פנויה מכל מכשול, סלולה או מרוצפת. הצמצום המרבי: 25% מהרוחב הקיים. מצעים מהודקים מותרים עד שבוע. שתי רצועות דופן בנוסף.',l:'הרוחב נבדק היום אתר אחר אתר. הצעה: להציג את מסלול ההליכה לאורך כל המקטע, מצומת לצומת, כולל אתרים סמוכים. <span class="lvl e">הצעה</span>'},
+ {x:705,y:64,t:'תאורת רחוב זמנית',pg:'עמודים 9 ו-16',dim:'עד 8 מ\' ברחוב צר מ-13 מ\'',p:'מדרכות, מעברים ותחנות מוארים משקיעה עד זריחה. העמוד ברצועת העזר ולא ברצועת ההליכה, על בסיס כובד טרומי של 40 על 60 על 60 ס"מ.',l:''},
+ {x:648,y:232,t:'עץ רחוב',pg:'לא מופיע במסמך',dim:'אזור השורשים',p:'המסמך מזכיר "גינון עירוני" רק ברשימת הנזקים לתיקון.',l:'עצי רחוב הם הנכס שהכי קשה להחזיר. גידור אזור השורשים, איסור אחסון ותנועת כלים בתחומו, ותיעוד לפני תחילת העבודה. <span class="lvl h">נוסח הרישיון לפי פקודת היערות לאימות</span>',lensOnly:1},
+ {x:640,y:410,t:'אבן שפה ורמפה',pg:'עמודים 9 ו-14',dim:'צהוב, בתו תקן',p:'גישור בין המיסעה למדרכה בהנמכה או ברמפה ניידת. אביזרי הנגישות הזמניים בגוון צהוב בולט ובתו תקן. מדרכה נגישה אחת לפחות.',l:'לעיוורים ולקויי ראייה: ניגוד צבעים בשינוי מפלס וקו הנחיה רציף לאורך הגדר. <span class="lvl h">לאמת מול תקנות הנגישות</span>'},
+ {x:748,y:330,t:'שילוט הכוונה',pg:'עמוד 9',dim:'כתום, פיקטוגרמות',p:'בכל שינוי במסלול: שלטי פיקטוגרמה וחיצים מודבקים על משטח ההליכה, לפני נקודת ההחלטה האחרונה של הולך הרגל. אחידים בגרפיקה, בגובה ובמיקום.',l:''},
+ {x:185,y:292,t:'תחנת אוטובוס זמנית',pg:'עמוד 8',dim:'רציף המתנה בנוסף להליכה',p:'עדיפות לממתינים על פני תנועת רכב. לא ברצועת ההליכה, כנפיים שקופות, רציף המתנה נוסף, מונגשת ומוארת.',l:''}
+];
+let secI=0,secNight=false;
+function drawSec(){
+  const s=document.getElementById('secSvg');let h='';
+  // sky / ground
+  h+=`<rect x="0" y="0" width="1200" height="${G}" fill="#fbfbf8"/>`;
+  h+=`<rect x="0" y="${G}" width="1200" height="100" fill="#e7e7e0"/>`;
+  // building
+  h+=`<rect x="960" y="40" width="240" height="${G-40}" fill="#fff" stroke="#bdbdb4"/>`;
+  for(let f=0;f<5;f++){for(let w=0;w<3;w++){h+=`<rect x="${990+w*70}" y="${62+f*68}" width="38" height="34" fill="#eef0f3" stroke="#d0d0c8"/>`}}
+  h+=`<text x="1080" y="30" text-anchor="middle" font-size="14" fill="var(--ink3)">בניין מאוכלס</text>`;
+  // scaffold + mesh
+  h+=`<rect x="934" y="40" width="22" height="${G-40}" fill="none" stroke="#9a9a90" stroke-width="2"/>`;
+  for(let y=40;y<G;y+=34)h+=`<line x1="934" y1="${y}" x2="956" y2="${y}" stroke="#9a9a90" stroke-width="1.5"/>`;
+  h+=`<rect x="930" y="40" width="30" height="${G-130}" fill="#7d8a7a" opacity=".22"/>`;
+  // canopy over entrance
+  h+=`<rect x="880" y="252" width="80" height="8" fill="#6b6b64"/><line x1="884" y1="260" x2="884" y2="${G}" stroke="#6b6b64" stroke-width="3"/>`;
+  // excavation + bridge
+  h+=`<rect x="890" y="${G}" width="44" height="34" fill="#cfc6b4"/><rect x="886" y="${G-8}" width="52" height="8" fill="#f2c200"/>`;
+  h+=`<line x1="892" y1="${G-8}" x2="892" y2="${G-40}" stroke="#f2c200" stroke-width="3"/><line x1="932" y1="${G-8}" x2="932" y2="${G-40}" stroke="#f2c200" stroke-width="3"/><line x1="892" y1="${G-40}" x2="932" y2="${G-40}" stroke="#f2c200" stroke-width="3"/>`;
+  // resident figure
+  h+=fig(912,G-8,'#55554f');
+  // fence 2m (160px)
+  h+=`<rect x="872" y="${G-160}" width="10" height="160" fill="#2f6fae"/><rect x="866" y="${G-6}" width="22" height="6" fill="#f2c200"/>`;
+  // sidewalk slab
+  h+=`<rect x="648" y="${G}" width="234" height="10" fill="#d8d8d0"/>`;
+  // walking strip figures: stroller + person
+  h+=fig(820,G,'var(--ink)');h+=`<g transform="translate(776,${G})"><rect x="-14" y="-34" width="26" height="18" rx="4" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="-9" cy="-6" r="6" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="8" cy="-6" r="6" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="12" y1="-34" x2="22" y2="-50" stroke="var(--ink)" stroke-width="2"/></g>`;
+  // guidance sign
+  h+=`<line x1="748" y1="${G}" x2="748" y2="350" stroke="#6b6b64" stroke-width="3"/><rect x="730" y="318" width="36" height="32" fill="#e8731c"/><path d="M758 334 L740 334 M746 327 L739 334 L746 341" stroke="#fff" stroke-width="3" fill="none"/>`;
+  // tree
+  h+=`<rect x="644" y="${G-150}" width="10" height="150" fill="#8a6f52"/><circle cx="649" cy="${G-196}" r="62" fill="#9fbf8f" opacity=".85"/>`;
+  h+=`<ellipse cx="649" cy="${G+14}" rx="40" ry="10" fill="none" stroke="var(--mark)" stroke-width="3" stroke-dasharray="4 4" class="lensdash"/>`;
+  // light pole on ballast
+  h+=`<rect x="690" y="${G-26}" width="30" height="26" fill="#fff" stroke="#9a9a90"/><line x1="705" y1="${G-26}" x2="705" y2="48" stroke="#6b6b64" stroke-width="5"/><line x1="705" y1="50" x2="660" y2="44" stroke="#6b6b64" stroke-width="4"/><rect x="646" y="40" width="22" height="8" fill="#6b6b64"/>`;
+  // curb + ramp
+  h+=`<rect x="640" y="${G}" width="10" height="20" fill="#bdbdb4"/><path d="M640 ${G} L612 ${G+16} L640 ${G+16} Z" fill="#f2c200"/>`;
+  // road
+  h+=`<rect x="270" y="${G+16}" width="370" height="74" fill="#cfcfc8"/><line x1="290" y1="${G+40}" x2="620" y2="${G+40}" stroke="#fff" stroke-width="3" stroke-dasharray="26 18"/>`;
+  h+=`<text x="455" y="${G+72}" text-anchor="middle" font-size="14" fill="var(--ink2)">מיסעה</text>`;
+  // opposite sidewalk + bus shelter
+  h+=`<rect x="40" y="${G}" width="230" height="16" fill="#d8d8d0"/>`;
+  h+=`<rect x="120" y="${G-170}" width="140" height="10" fill="#6b6b64"/><line x1="128" y1="${G-160}" x2="128" y2="${G}" stroke="#6b6b64" stroke-width="4"/><rect x="132" y="${G-150}" width="30" height="120" fill="#bfe0f0" opacity=".5"/><rect x="150" y="${G-40}" width="70" height="8" fill="#9a9a90"/>`;
+  h+=fig(236,G,'var(--ink2)');
+  // dimension row
+  const dims=[[882,858,'0.3'],[858,750,'1.3 נטו'],[750,726,'0.3'],[726,648,'עזר']];
+  dims.forEach(([a,b,t])=>{h+=`<line x1="${a}" y1="${G+30}" x2="${b}" y2="${G+30}" stroke="var(--good)" stroke-width="1.5"/><line x1="${a}" y1="${G+24}" x2="${a}" y2="${G+36}" stroke="var(--good)"/><line x1="${b}" y1="${G+24}" x2="${b}" y2="${G+36}" stroke="var(--good)"/><text x="${(a+b)/2}" y="${G+52}" text-anchor="middle" font-size="13" fill="var(--good)" font-family="Chivo">${t}</text>`});
+  h+=`<line x1="866" y1="${G-160}" x2="866" y2="${G}" stroke="var(--good)" stroke-width="1" stroke-dasharray="3 3"/><text x="862" y="${G-140}" font-size="13" fill="var(--good)" font-family="Chivo" text-anchor="end">2 מ'</text>`;
+  // night layer
+  h+=`<g class="night"><rect x="0" y="0" width="1200" height="530" fill="#141824" opacity=".62"/>
+     <path d="M657 48 L560 ${G} L800 ${G} Z" fill="#ffe9a3" opacity=".42"/>
+     <path d="M190 ${G-160} L130 ${G} L260 ${G} Z" fill="#ffe9a3" opacity=".32"/>
+     <path d="M920 262 L880 ${G} L960 ${G} Z" fill="#ffe9a3" opacity=".3"/>
+     <text x="600" y="24" text-anchor="middle" font-size="15" fill="#fff">משקיעה עד זריחה: מדרכות, מעברים ותחנות מוארים</text></g>`;
+  // hotspots
+  SEC.forEach((p,i)=>{h+=`<g class="hs${i===secI?' on':''}${p.lensOnly?' lensy':''}" data-i="${i}" tabindex="0" role="button" aria-label="${p.t}"><circle class="o" cx="${p.x}" cy="${p.y}" r="16" fill="${p.lensOnly?'var(--mark)':'#fff'}" stroke="var(--act)" stroke-width="2"/><text x="${p.x}" y="${p.y+5}" text-anchor="middle" font-size="14" font-family="Chivo" fill="${i===secI?'#fff':'var(--ink)'}">${i+1}</text></g>`});
+  s.innerHTML=h;s.classList.toggle('isnight',secNight);
+  const p=SEC[secI];
+  document.getElementById('spN').textContent=secI+1;
+  document.getElementById('spPg').textContent=p.pg;
+  document.getElementById('spT').textContent=p.t;
+  document.getElementById('spDim').textContent=p.dim;
+  document.getElementById('spP').textContent=p.p;
+  const L=document.getElementById('spL');L.innerHTML=p.l;L.style.visibility=p.l?'visible':'hidden';
+}
+function fig(x,y,c){return `<g transform="translate(${x},${y})" fill="${c}"><circle cx="0" cy="-58" r="8"/><rect x="-7" y="-48" width="14" height="28" rx="5"/><rect x="-6" y="-22" width="5" height="22"/><rect x="1" y="-22" width="5" height="22"/></g>`}
+function secAvail(){return SEC.map((p,i)=>i).filter(i=>!SEC[i].lensOnly||document.body.classList.contains('lens'))}
+function secStep(d){const a=secAvail();let k=a.indexOf(secI);if(k<0)k=0;secI=a[(k+d+a.length)%a.length];drawSec()}
+document.getElementById('secSvg').addEventListener('click',e=>{const g=e.target.closest('.hs');if(g){secI=+g.dataset.i;drawSec()}});
+document.getElementById('secSvg').addEventListener('keydown',e=>{const g=e.target.closest('.hs');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();secI=+g.dataset.i;drawSec()}});
+document.getElementById('dayBtn').onclick=()=>{secNight=false;dayBtn.setAttribute('aria-pressed',true);nightBtn.setAttribute('aria-pressed',false);drawSec()};
+document.getElementById('nightBtn').onclick=()=>{secNight=true;dayBtn.setAttribute('aria-pressed',false);nightBtn.setAttribute('aria-pressed',true);drawSec()};
+drawSec();
+
+/* ---------- decisions state (per viewer) ---------- */
+const LS='mrhv-dec';
+let st={};try{st=JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){}
+document.querySelectorAll('.dc').forEach(dc=>{
+  const k=dc.dataset.k,box=document.createElement('div');box.className='st';
+  [['y','לאשר'],['m','לדיון'],['n','לא עכשיו']].forEach(([v,l])=>{const b=document.createElement('button');b.className=v;b.textContent=l;b.setAttribute('aria-pressed',st[k]===v);b.onclick=()=>{st[k]=st[k]===v?null:v;save();paint()};box.appendChild(b)});
+  dc.appendChild(box);
+});
+function save(){try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}}
+function paint(){
+  const lens=document.body.classList.contains('lens');
+  let y=0,m=0,n=0,tot=0;
+  document.querySelectorAll('.dc').forEach(dc=>{
+    const k=dc.dataset.k;if(dc.classList.contains('arch')&&!lens)return;tot++;
+    dc.querySelectorAll('.st button').forEach(b=>b.setAttribute('aria-pressed',st[k]===b.className));
+    if(st[k]==='y')y++;if(st[k]==='m')m++;if(st[k]==='n')n++;
+  });
+  document.getElementById('tally').innerHTML=(y+m+n)?`סומנו <span class="num">${y+m+n}</span> מתוך <span class="num">${tot}</span>: <b>${y}</b> לאשר, <b>${m}</b> לדיון, <b>${n}</b> לא עכשיו.`:'';
+  document.getElementById('decH').textContent=lens?'שמונה החלטות על השולחן: חמש מהמסמך ושלוש מאדריכלות העיר':'חמש החלטות שהמסמך מביא למנכ"ל';
+}
+paint();
+
+/* ---------- modes ---------- */
+const lensBtn=document.getElementById('lensBtn'),shortBtn=document.getElementById('shortBtn'),presentBtn=document.getElementById('presentBtn');
+function setLens(on){document.body.classList.toggle('lens',on);lensBtn.setAttribute('aria-pressed',on);document.getElementById('tGis').style.display=on?'':'none';if(!on&&syncMode==='gis'){syncMode='new'};drawSync();if(!on&&SEC[secI].lensOnly)secI=0;drawSec();paint();updateWhere()}
+lensBtn.onclick=()=>setLens(!document.body.classList.contains('lens'));
+shortBtn.onclick=()=>{const on=!document.body.classList.contains('short');document.body.classList.toggle('short',on);shortBtn.setAttribute('aria-pressed',on);document.querySelectorAll('.long-nav').forEach(a=>a.style.display=on?'none':'');if(on){setLens(true);location.hash='#s6'}updateWhere()};
+presentBtn.onclick=()=>{const on=!document.body.classList.contains('present');document.body.classList.toggle('present',on);presentBtn.setAttribute('aria-pressed',on);
+  if(on&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
+  if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});};
+
+/* ---------- navigation ---------- */
+function visible(){return [...document.querySelectorAll('.screen')].filter(s=>s.offsetParent!==null||getComputedStyle(s).display!=='none').filter(s=>getComputedStyle(s).display!=='none')}
+function current(){const v=visible();let best=0,bd=1e9;v.forEach((s,i)=>{const d=Math.abs(s.getBoundingClientRect().top);if(d<bd){bd=d;best=i}});return best}
+function go(d){const v=visible();const i=Math.max(0,Math.min(v.length-1,current()+d));v[i].scrollIntoView({behavior:'smooth'})}
+function updateWhere(){const v=visible(),i=current();document.getElementById('where').textContent=`${i+1} / ${v.length}`;
+  const id=v[i]&&v[i].id;document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id))}
+addEventListener('scroll',()=>requestAnimationFrame(updateWhere),{passive:true});
+addEventListener('keydown',e=>{
+  if(document.getElementById('cat').classList.contains('open')){if(e.key==='Escape')closeCat();return}
+  if(['ArrowLeft','PageDown',' '].includes(e.key)){e.preventDefault();go(1)}
+  if(['ArrowRight','PageUp'].includes(e.key)){e.preventDefault();go(-1)}
+  if(e.key==='l'||e.key==='ך')lensBtn.click();
+});
+/* deep link: ?lens=1 or #lens */
+if(/lens=1/.test(location.search)||location.hash==='#lens')setLens(true);
+updateWhere();
+</script>
+</body>
+</html>
