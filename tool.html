@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שעון האתר: הכלי</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600&family=IBM+Plex+Sans+Hebrew:wght@300;400;500;600&family=Chivo:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#2E2E2B; --ink2:#55554f; --ink3:#8a8a82; --line:#e4e4de; --wash:#f5f5f1; --paper:#fff; --act:#33332f;
+  --bad:#b5473a; --bad-soft:#f6e3df; --good:#3f7d5a; --good-soft:#e2efe6; --mark:#f6e27a; --mark-soft:#fdf6cf; --lens:#8a6d00;
+  --f-h:'IBM Plex Sans Hebrew',system-ui,sans-serif; --f-b:'Assistant',system-ui,sans-serif; --f-n:'Chivo',system-ui,sans-serif;
+  --bar:56px; --gut:clamp(14px,2.6vw,40px);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-b);font-weight:300;font-size:clamp(15px,1vw,17px);line-height:1.5}
+h1,h2,h3,h4{font-family:var(--f-h);font-weight:300;margin:0;line-height:1.2}
+b,strong{font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+.num{font-family:var(--f-n);font-weight:400}
+.bar{position:fixed;inset:0 0 auto 0;height:var(--bar);z-index:50;display:flex;align-items:center;gap:14px;padding:0 var(--gut);background:rgba(255,255,255,.95);backdrop-filter:blur(8px);box-shadow:0 1px 0 var(--line)}
+.logo img{height:32px;mix-blend-mode:multiply;display:block}
+.home{font-family:var(--f-h);font-weight:500;font-size:15px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.home small{display:block;font-weight:300;font-size:11px;color:var(--ink3)}
+.tabs{display:flex;gap:2px;margin-inline-start:auto;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{border:0;background:transparent;font-family:var(--f-h);font-size:13px;color:var(--ink2);padding:7px 10px;border-radius:2px;cursor:pointer;white-space:nowrap}
+.tabs button:hover{background:var(--wash)}
+.tabs button.on{background:var(--act);color:#fff}
+.mode{font-family:var(--f-h);font-size:12px;padding:5px 9px;border-radius:2px;white-space:nowrap;background:var(--wash);color:var(--ink2);cursor:pointer;border:0}
+.mode.test{background:var(--mark-soft);color:var(--lens)}
+.mode.live{background:var(--good);color:#fff}
+.btn{border:0;background:var(--wash);padding:8px 12px;border-radius:2px;cursor:pointer;font-family:var(--f-h);font-size:13px;box-shadow:0 1px 2px rgba(0,0,0,.08);transition:background .2s;white-space:nowrap;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#ecece6}
+.btn.dark{background:var(--act);color:#fff}
+.btn.dark:hover{background:#000}
+.btn.bad{background:var(--bad);color:#fff}
+.btn.sm{padding:5px 9px;font-size:12px}
+.btn[disabled]{opacity:.45;cursor:default}
+main{padding:calc(var(--bar) + 24px) var(--gut) 60px;max-width:1500px;margin:0 auto}
+.kicker{font-family:var(--f-h);font-size:13px;color:var(--ink3);margin-bottom:8px}
+.h2{font-size:clamp(26px,2.6vw,44px);max-width:30ch}
+.lead{color:var(--ink2);max-width:66ch;margin:10px 0 0}
+.lvl{display:inline-block;font-family:var(--f-h);font-size:11px;padding:1px 6px;border-radius:2px;background:var(--wash);color:var(--ink2);vertical-align:2px}
+.view{display:none}.view.on{display:block}
+
+/* board */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin:22px 0}
+.kpi{border-top:2px solid var(--ink);padding-top:8px}
+.kpi .num{font-size:clamp(26px,2.4vw,42px);font-weight:300;line-height:1}
+.kpi div{font-size:13px;color:var(--ink2)}
+.kpi.bad{border-color:var(--bad)}.kpi.bad .num{color:var(--bad)}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{font-family:var(--f-h);font-weight:500;font-size:12px;color:var(--ink3);text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t tbody tr{cursor:pointer;transition:background .15s}
+table.t tbody tr:hover{background:var(--wash)}
+.addr{font-family:var(--f-h);font-weight:500}
+.addr small{display:block;font-family:var(--f-n);font-weight:300;font-size:11px;color:var(--ink3)}
+.demo{font-family:var(--f-h);font-size:10px;background:var(--wash);color:var(--ink3);padding:0 5px;border-radius:2px;margin-inline-start:6px;vertical-align:2px}
+.stages{display:flex;gap:3px;align-items:center}
+.stages i{width:22px;height:6px;border-radius:3px;background:#e2e2dc}
+.stages i.done{background:var(--ink)}
+.stages i.now{background:var(--good)}
+.stg{font-size:12px;color:var(--ink2);margin-top:3px}
+.clock{font-family:var(--f-h);font-size:12px;padding:2px 7px;border-radius:2px;white-space:nowrap}
+.clock.bad{background:var(--bad-soft);color:var(--bad)}
+.clock.warn{background:var(--mark-soft);color:var(--lens)}
+.clock.ok{background:var(--good-soft);color:var(--good)}
+.score{font-family:var(--f-n);font-size:18px}
+.empty{padding:24px;color:var(--ink3);background:var(--wash);border-radius:2px;margin-top:16px}
+
+/* drawer */
+.drawer{position:fixed;inset:0;z-index:80;background:rgba(30,30,28,.35);display:none}
+.drawer.on{display:block}
+.drawer .pn{position:absolute;inset:var(--bar) 0 0 auto;width:min(760px,100%);background:#fff;overflow:auto;padding:22px var(--gut) 40px;box-shadow:0 0 40px rgba(0,0,0,.15)}
+.drawer .x{position:absolute;top:14px;left:14px;border:0;background:var(--wash);width:36px;height:36px;border-radius:2px;cursor:pointer;font-size:20px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.fact{background:var(--wash);border-radius:2px;padding:8px 10px;font-size:13px}
+.fact span{display:block;font-family:var(--f-h);font-size:11px;color:var(--ink3)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 18px}
+.sec{margin-top:20px}
+.sec h3{font-size:18px;border-top:2px solid var(--ink);padding-top:8px;margin-bottom:8px}
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;font-size:13px}
+.tl li{display:grid;grid-template-columns:96px 1fr;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.tl li .d{font-family:var(--f-n);color:var(--ink3);font-size:12px}
+.fd{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:8px 10px;border-radius:2px;background:var(--wash);margin-bottom:6px;font-size:14px}
+.fd.late{background:var(--bad-soft)}
+.fd.fixed{background:var(--good-soft)}
+.fd small{display:block;color:var(--ink3);font-size:12px}
+.fd .ac{display:flex;gap:4px;align-items:center}
+.fd input{width:84px;border:0;background:#fff;padding:5px 7px;border-radius:2px;box-shadow:inset 0 0 0 1px var(--line);font-family:var(--f-n)}
+
+/* forms */
+.evs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:18px 0}
+.evb{border:0;text-align:start;background:var(--wash);padding:12px;border-radius:2px;cursor:pointer;display:flex;flex-direction:column;gap:3px;transition:background .15s}
+.evb:hover{background:#ecece6}
+.evb.on{background:var(--act);color:#fff}
+.evb .num{font-size:20px;font-weight:300;line-height:1}
+.evb .t{font-family:var(--f-h);font-size:14px}
+.evb small{font-size:12px;color:var(--ink3)}
+.evb.on small{color:#cfcfc8}
+form.f{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;max-width:900px;margin-top:8px}
+form.f .full{grid-column:1/-1}
+label.l{display:flex;flex-direction:column;gap:4px;font-family:var(--f-h);font-size:12px;color:var(--ink2)}
+label.l input,label.l select,label.l textarea{border:0;background:var(--wash);padding:9px 11px;border-radius:2px;font-family:var(--f-b);font-size:15px;color:var(--ink);box-shadow:inset 0 0 0 1px transparent;transition:box-shadow .15s}
+label.l input:focus,label.l select:focus,label.l textarea:focus{outline:0;box-shadow:inset 0 0 0 1px var(--ink)}
+label.l small{font-family:var(--f-b);color:var(--ink3);font-size:11px}
+.req::after{content:" *";color:var(--bad)}
+.what{grid-column:1/-1;background:var(--good-soft);padding:10px 12px;border-radius:2px;font-size:14px}
+.what b{font-family:var(--f-h);font-weight:500}
+.res{margin-top:14px;padding:10px 12px;border-radius:2px;font-size:14px;display:none;max-width:900px}
+.res.on{display:block}
+.res.ok{background:var(--good-soft)}
+.res.err{background:var(--bad-soft);color:var(--bad)}
+
+/* inspection */
+.insp{max-width:760px}
+.cond{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px 12px;border-radius:2px;background:var(--wash);margin-bottom:6px}
+.cond .ix{font-family:var(--f-n);color:var(--ink3);margin-inline-end:8px}
+.yn{display:flex;gap:4px}
+.yn button{border:0;padding:8px 14px;border-radius:2px;cursor:pointer;background:#fff;font-family:var(--f-h);font-size:13px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.yn button.y.on{background:var(--good);color:#fff}
+.yn button.n.on{background:var(--bad);color:#fff}
+.cond textarea{grid-column:1/-1;border:0;background:#fff;padding:7px 9px;border-radius:2px;display:none;font-size:14px;resize:vertical}
+.cond.fail textarea{display:block}
+.cond.fail{background:var(--bad-soft)}
+.sc{font-family:var(--f-n);font-size:44px;font-weight:300}
+
+/* outbox */
+.ob-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:16px 0}
+.chip{border:0;font-family:var(--f-h);font-size:12px;padding:5px 10px;border-radius:2px;cursor:pointer;background:var(--wash)}
+.chip.on{background:var(--act);color:#fff}
+.obgrid{display:grid;grid-template-columns:1fr 1.618fr;gap:var(--gut);align-items:start}
+.oblist{max-height:calc(100vh - 260px);overflow:auto;border-top:1px solid var(--line)}
+.obi{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
+.obi:hover{background:var(--wash)}
+.obi.on{background:var(--act);color:#fff}
+.obi.on small,.obi.on .w{color:#cfcfc8}
+.obi .w{font-family:var(--f-h);font-size:12px;color:var(--ink2);grid-column:2}
+.obi small{color:var(--ink3);font-size:11px;grid-column:2}
+.st{width:9px;height:9px;border-radius:50%;margin-top:6px;grid-row:span 3}
+.st.pending{background:var(--mark)}.st.sent{background:var(--good)}.st.failed{background:var(--bad)}.st.no_address{background:#c9c9c2}.st.held{background:#c9c9c2}
+.mail{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1),0 8px 30px rgba(0,0,0,.05);border-radius:2px;position:sticky;top:calc(var(--bar) + 16px)}
+.mail .mh{padding:12px 16px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:56px 1fr;gap:3px 10px;font-size:14px}
+.mail .mh span{color:var(--ink3);font-family:var(--f-h);font-size:12px}
+.mail .subj{font-family:var(--f-h);font-weight:500;font-size:16px}
+.mail .mb{padding:14px 16px;white-space:pre-wrap;line-height:1.65;font-size:15px}
+.mail .mf{padding:10px 16px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--ink3)}
+
+/* contacts & settings */
+table.ct{width:100%;border-collapse:collapse;font-size:14px}
+table.ct th{font-family:var(--f-h);font-weight:500;font-size:12px;color:var(--ink3);text-align:start;padding:6px;border-bottom:1px solid var(--line)}
+table.ct td{padding:5px 6px;border-bottom:1px solid var(--line)}
+table.ct input,table.ct select{width:100%;border:0;background:var(--wash);padding:7px 8px;border-radius:2px;font-size:14px}
+table.ct input.e{direction:ltr;text-align:right;font-family:var(--f-n);font-size:13px}
+table.ct tr.dirty td{background:var(--mark-soft)}
+.set{display:grid;grid-template-columns:1.618fr 1fr;gap:var(--gut);margin-top:18px;align-items:start}
+.params{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.pm{background:var(--wash);padding:10px 12px;border-radius:2px}
+.pm label{font-family:var(--f-h);font-size:12px;color:var(--ink2);display:block}
+.pm input{width:100%;border:0;background:#fff;padding:6px 8px;border-radius:2px;font-family:var(--f-n);font-size:22px;font-weight:300;margin-top:4px}
+.modes{display:flex;flex-direction:column;gap:6px}
+.mo{border:0;text-align:start;background:var(--wash);padding:10px 12px;border-radius:2px;cursor:pointer}
+.mo b{font-family:var(--f-h);font-weight:500;display:block}
+.mo small{color:var(--ink3);font-size:12px}
+.mo.on{background:var(--act);color:#fff}.mo.on small{color:#cfcfc8}
+.steps{margin:8px 0 0;padding-inline-start:20px;font-size:14px;color:var(--ink2)}
+.steps li{margin-bottom:4px}
+.box{background:var(--wash);border-radius:2px;padding:14px;margin-top:14px}
+.box h3{font-size:17px;margin-bottom:6px}
+.keyrow{display:flex;gap:6px;margin-top:8px}
+.keyrow input{flex:1;border:0;background:#fff;padding:8px 10px;border-radius:2px;font-family:var(--f-n);direction:ltr}
+
+/* gate & fix */
+.gate{max-width:560px;margin:12vh auto 0;text-align:start}
+.gate input{width:100%;border:0;background:var(--wash);padding:12px;border-radius:2px;font-family:var(--f-n);font-size:16px;direction:ltr;margin:14px 0 8px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(90px);background:var(--act);color:#fff;padding:10px 16px;border-radius:2px;font-family:var(--f-h);font-size:13px;transition:transform .3s;z-index:99;max-width:90vw}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--bad)}
+
+@media (max-width:900px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .obgrid,.set{grid-template-columns:1fr}
+  .mail{position:static}
+  form.f{grid-template-columns:1fr}
+  .facts{grid-template-columns:1fr 1fr}
+  table.t .hm{display:none}
+  .home small{display:none}
+}
+@media (max-width:600px){
+  .home{display:none}
+  #modeChip,.bar>a.btn{display:none}
+  .tabs button{padding:7px 7px;font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<header class="bar" id="bar">
+  <a class="logo" href="index.html" title="למצגת"><img src="img/logo-ashdod.png" alt="עיריית אשדוד"></a>
+  <a class="home" href="#board">שעון האתר<small>הכלי העובד · פיילוט</small></a>
+  <nav class="tabs" id="tabs">
+    <button data-v="board">לוח</button>
+    <button data-v="event">אירוע חדש</button>
+    <button data-v="insp">ביקורת</button>
+    <button data-v="out">דואר יוצא</button>
+    <button data-v="people">אנשי קשר</button>
+    <button data-v="settings">הגדרות</button>
+  </nav>
+  <button class="mode" id="modeChip" title="מצב השליחה">שליחה כבויה</button>
+  <a class="btn sm" href="auto.html" title="האפיון: האלגוריתם, הפרמטרים והטיוטות">האפיון</a>
+</header>
+
+<main id="main">
+
+<!-- gate -->
+<section class="view" id="v-gate">
+  <div class="gate">
+    <div class="kicker">שעון האתר · הכלי העובד</div>
+    <h2 class="h2">הכלי נפתח מהקישור עם מפתח העורך</h2>
+    <p class="lead">אין כניסה ואין סיסמה. הקישור שקיבלת כבר כולל את המפתח, והוא נשמר בדפדפן הזה. אם הגעת בלי קישור, מדביקים את המפתח כאן.</p>
+    <input id="gateKey" placeholder="מפתח עורך" autocomplete="off">
+    <button class="btn dark" id="gateBtn">פתיחה</button>
+  </div>
+</section>
+
+<!-- fix (foreman) -->
+<section class="view" id="v-fix"></section>
+
+<!-- board -->
+<section class="view" id="v-board">
+  <div class="kicker">לוח האתרים</div>
+  <h2 class="h2" id="boardH">טוען</h2>
+  <div class="kpis" id="kpis"></div>
+  <div style="overflow-x:auto"><table class="t" id="sitesT"></table></div>
+  <p class="lead" style="font-size:13px;margin-top:14px">המתזמן בודק את כל השעונים כל 15 דקות, והשולח רץ כל 5 דקות. לוחצים על אתר כדי לראות את היומן שלו ולהוסיף אירוע.</p>
+</section>
+
+<!-- new event -->
+<section class="view" id="v-event">
+  <div class="kicker">אירוע חדש</div>
+  <h2 class="h2">מה קרה באתר?</h2>
+  <p class="lead">בוחרים אירוע וממלאים מה שידוע. המערכת מחליטה לבד למי לשלוח, מה, ומתי לבדוק שוב.</p>
+  <div class="evs" id="evs"></div>
+  <form class="f" id="evForm" autocomplete="off"></form>
+  <div class="res" id="evRes"></div>
+</section>
+
+<!-- inspection -->
+<section class="view" id="v-insp">
+  <div class="insp">
+    <div class="kicker">ביקורת שטח · אירוע 6</div>
+    <h2 class="h2">שמונה תנאי סף, לחיצה לכל אחד</h2>
+    <form class="f" id="inspHead" style="margin-top:16px" autocomplete="off"></form>
+    <div id="conds" style="margin-top:14px"></div>
+    <div style="display:flex;align-items:center;gap:16px;margin-top:14px"><span class="sc" id="inspScore">0</span><span class="lead" style="margin:0">ציון האתר בביקורת הזו. ממצא פותח שעון לתיקון ונשלח למנהל העבודה לבד.</span></div>
+    <button class="btn dark" id="inspBtn" style="margin-top:12px">שמירת הביקורת</button>
+    <div class="res" id="inspRes"></div>
+  </div>
+</section>
+
+<!-- outbox -->
+<section class="view" id="v-out">
+  <div class="kicker">דואר יוצא</div>
+  <h2 class="h2" id="outH">כל הודעה שהמערכת כתבה</h2>
+  <div class="ob-tools" id="obTools"></div>
+  <div class="obgrid"><div class="oblist" id="obList"></div><div class="mail" id="obMail"></div></div>
+</section>
+
+<!-- contacts -->
+<section class="view" id="v-people">
+  <div class="kicker">ספר אנשי הקשר</div>
+  <h2 class="h2">תיבות תפקיד: ממלאים פעם אחת</h2>
+  <p class="lead">הודעה לתפקיד בלי כתובת נשמרת בדואר היוצא כ"אין כתובת", ולא הולכת לאיבוד. למנהלת רובע אפשר להוסיף שורה לכל רובע. היזם ומנהל העבודה נלקחים מכרטיס האתר.</p>
+  <div style="overflow-x:auto;margin-top:18px"><table class="ct" id="ctT"></table></div>
+  <button class="btn" id="ctAdd" style="margin-top:10px">הוספת שורה</button>
+</section>
+
+<!-- settings -->
+<section class="view" id="v-settings">
+  <div class="kicker">הגדרות</div>
+  <h2 class="h2">פרמטרים ושליחה</h2>
+  <div class="set">
+    <div>
+      <h3 style="font-size:18px;margin-bottom:10px">הפרמטרים <span class="lvl">הנחות לכיול בפיילוט</span></h3>
+      <div class="params" id="params"></div>
+      <button class="btn dark" id="paramSave" style="margin-top:12px">שמירת הפרמטרים</button>
+      <div class="box">
+        <h3>נתוני הדוגמה</h3>
+        <p style="margin:0;font-size:14px;color:var(--ink2)">שלושה אתרים מסומנים "דוגמה", כדי לראות את המנוע עובד. לפני שמזינים אתרים אמיתיים מנקים אותם.</p>
+        <button class="btn bad sm" id="demoClear" style="margin-top:8px">ניקוי נתוני הדוגמה</button>
+      </div>
+    </div>
+    <div>
+      <h3 style="font-size:18px;margin-bottom:10px">מצב השליחה</h3>
+      <div class="modes" id="modes"></div>
+      <label class="l" style="margin-top:12px">כתובת לניסיון<input id="testTo" type="email" dir="ltr" placeholder="name@example.com"><small>במצב ניסיון כל ההודעות מגיעות לכאן, עם שם הנמען בנושא.</small></label>
+      <label class="l" style="margin-top:10px">שולח<input id="fromAddr" dir="ltr"><small>בלי דומיין מאומת: onboarding@resend.dev, ושליחה רק לכתובת של בעלת החשבון.</small></label>
+      <button class="btn dark" id="sendSave" style="margin-top:10px">שמירה</button>
+      <div class="box">
+        <h3>מפתח השליחה <span class="lvl" id="keyState"></span></h3>
+        <ol class="steps">
+          <li>פותחים חשבון חינמי ב-resend.com (עד 3,000 הודעות בחודש, בלי כרטיס אשראי).</li>
+          <li>API Keys, Create API Key, הרשאה Sending access.</li>
+          <li>מדביקים כאן. המפתח נשמר בכספת של מסד הנתונים, ולא חוזר לדפדפן.</li>
+        </ol>
+        <div class="keyrow"><input id="apiKey" type="password" placeholder="re_..." autocomplete="off"><button class="btn dark" id="keySave">שמירה בכספת</button></div>
+      </div>
+      <div class="box">
+        <h3>הרצה עכשיו</h3>
+        <p style="margin:0;font-size:14px;color:var(--ink2)">מריץ את המתזמן ואת השולח מיד, בלי לחכות לסבב הבא.</p>
+        <button class="btn sm" id="runNow" style="margin-top:8px">הרצה</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="drawer" id="drawer"><div class="pn" id="drawerPn"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SB='https://cbhexpybdggwzyakgagd.supabase.co', PK='sb_publishable_1KSwG6rqTzBSHmI2RxX6Fw_EEcuKzk3', LSK='atar-clock-key';
+const qs=new URLSearchParams(location.search);
+let KEY=qs.get('k')||localStorage.getItem(LSK)||'';
+if(qs.get('k')){localStorage.setItem(LSK,KEY);history.replaceState(null,'',location.pathname+location.hash)}
+let S=null, view='board', evType='e1', obFilter='all', obSel=null;
+
+async function rpc(fn,args){
+  const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:{'apikey':PK,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+  const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){j=t}
+  if(!r.ok)throw new Error((j&&j.message)||t);
+  return j;
+}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fd=d=>d?new Date(d).toLocaleDateString('he-IL',{day:'2-digit',month:'2-digit',year:'2-digit'}):'';
+const ft=d=>d?new Date(d).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+function toast(t,err){const e=$('toast');e.textContent=t;e.className='toast on'+(err?' err':'');clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2600)}
+const STG=['permit','form2','fenced','building','form4','closed'];
+const STN={permit:'היתר',form2:'טופס 2',fenced:'גידור',building:'ביצוע',form4:'טופס 4',closed:'נסגר'};
+const STATN={pending:'ממתין',sent:'נשלח',failed:'נכשל',no_address:'אין כתובת',held:'מוחזק'};
+const ROLES={bp:'פיקוח על הבנייה',city:'פיקוח עירוני',rova:'מנהלת הרובע',moked:'מוקד 106',edu:'מנהל החינוך',infra:'אגפי תשתית',arch:'אדריכלית העיר',fin:'גזבר וגבייה',ur:'מנהלת התחדשות עירונית',ceo:'מנכ"ל'};
+
+/* ---------- views ---------- */
+function show(v){
+  view=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(['board','event','insp','out','people','settings'].includes(v)&&location.hash!=='#'+v&&!location.hash.startsWith('#site='))history.replaceState(null,'','#'+v);
+  render();
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+async function load(){S=await rpc('ac_state',{p_key:KEY});render()}
+function render(){
+  if(!S)return;
+  const m=S.settings.send_mode, mc=$('modeChip');
+  mc.className='mode '+(m==='test'?'test':m==='live'?'live':'');
+  mc.textContent=(m==='test'?'שליחה: ניסיון':m==='live'?'שליחה: חי':'שליחה כבויה')+(S.counts.pending?` · ${S.counts.pending} ממתינות`:'');
+  ({board:drawBoard,event:drawEvent,insp:drawInsp,out:drawOut,people:drawPeople,settings:drawSettings}[view]||(()=>{}))();
+}
+$('modeChip').onclick=()=>show('settings');
+
+/* ---------- board ---------- */
+function clockOf(s){
+  if(s.late>0)return `<span class="clock bad">${s.late} ממצאים באיחור</span>`;
+  if(s.fence_left!=null){const c=s.fence_left<0?'bad':s.fence_left<=14?'warn':'ok';return `<span class="clock ${c}">גידור: ${s.fence_left<0?'חרג ב-'+(-s.fence_left):s.fence_left} ימים</span>`}
+  if(s.open>0)return `<span class="clock warn">${s.open} ממצאים פתוחים</span>`;
+  if(s.stage==='form4')return `<span class="clock ${s.debt>0||s.open>0?'bad':'ok'}">${s.debt>0||s.open>0?'טופס 4 חסום':'טופס 4 פתוח'}</span>`;
+  return '<span class="clock ok">תקין</span>';
+}
+function drawBoard(){
+  const sites=S.sites, act=sites.filter(s=>['form2','fenced','building','form4'].includes(s.stage));
+  const openF=S.findings.filter(f=>!f.fixed_at), late=openF.filter(f=>new Date(f.due_at)<new Date());
+  const debt=S.findings.filter(f=>f.fined_at&&!f.paid_at).reduce((a,f)=>a+(+f.fine_amount||0),0);
+  const segs=new Set(sites.filter(s=>s.seg_count>=+S.settings.seg&&['form2','fenced','building'].includes(s.stage)).map(s=>s.segment));
+  $('boardH').textContent=sites.length?`${act.length} אתרים פעילים, ${late.length?late.length+' ממצאים באיחור':'אין ממצא באיחור'}`:'עוד אין אתרים בשעון';
+  $('kpis').innerHTML=[
+    [act.length,'אתרים פעילים'],[segs.size,'מקטעי עומס',segs.size>0],[openF.length,'ממצאים פתוחים'],[late.length,'באיחור, עם המלצת קנס',late.length>0],[debt.toLocaleString('he-IL')+' ש"ח','קנסות שלא שולמו',debt>0]
+  ].map(([n,t,b])=>`<div class="kpi ${b?'bad':''}"><span class="num">${n}</span><div>${t}</div></div>`).join('');
+  if(!sites.length){$('sitesT').innerHTML='';$('sitesT').insertAdjacentHTML('afterend','');return}
+  $('sitesT').innerHTML=`<thead><tr><th>אתר</th><th>שלב</th><th>שעון</th><th class="hm">רובע · מקטע</th><th class="hm">ציון</th><th class="hm">ביקורת אחרונה</th></tr></thead><tbody>`+
+   sites.map(s=>{const k=STG.indexOf(s.stage);return `<tr data-p="${esc(s.permit_no)}">
+    <td><div class="addr">${esc(s.address)}${s.demo?'<span class="demo">דוגמה</span>':''}<small>היתר ${esc(s.permit_no)}</small></div></td>
+    <td><div class="stages">${STG.map((x,i)=>`<i class="${i<k?'done':i===k?'now':''}"></i>`).join('')}</div><div class="stg">${STN[s.stage]}</div></td>
+    <td>${clockOf(s)}</td>
+    <td class="hm">${esc(s.rova||'')}${s.segment?' · '+esc(s.segment):''}${s.seg_count>=+S.settings.seg?' <span class="clock warn">עומס</span>':''}</td>
+    <td class="hm"><span class="score">${s.score??'—'}</span></td>
+    <td class="hm">${s.last_insp?fd(s.last_insp):'<span style="color:var(--ink3)">עוד לא</span>'}</td></tr>`}).join('')+'</tbody>';
+  $('sitesT').querySelectorAll('tbody tr').forEach(r=>r.onclick=()=>openSite(r.dataset.p));
+}
+
+/* ---------- site drawer ---------- */
+async function openSite(pn){
+  const s=S.sites.find(x=>x.permit_no===pn);if(!s)return;
+  history.replaceState(null,'','#site='+encodeURIComponent(pn));
+  const ev=S.events.filter(e=>e.permit_no===pn), fs=S.findings.filter(f=>f.permit_no===pn), ob=S.outbox.filter(o=>o.permit_no===pn);
+  const next={permit:['e2'],form2:['fence'],fenced:['ground','e6','e8'],building:['e6','e8','e9'],form4:['close','e6'],closed:[]}[s.stage]||[];
+  const NAMES={e2:'טופס 2 אושר',fence:'הגדר הוקמה',ground:'עלייה לקרקע',e6:'ביקורת שטח',e8:'פנייה במוקד',e9:'בקשת טופס 4',close:'השבה אושרה, סגירה'};
+  $('drawerPn').innerHTML=`<button class="x" onclick="closeSite()" aria-label="סגירה">×</button>
+   <div class="kicker">כרטיס אתר · היתר ${esc(pn)}${s.demo?' · דוגמה':''}</div>
+   <h2 class="h2" style="font-size:clamp(24px,2.2vw,36px)">${esc(s.address)}</h2>
+   <div style="margin-top:10px">${clockOf(s)}</div>
+   <div class="facts">
+    <div class="fact"><span>שלב</span>${STN[s.stage]}</div><div class="fact"><span>רובע · מקטע</span>${esc(s.rova||'—')} · ${esc(s.segment||'—')}</div><div class="fact"><span>סוג</span>${esc(s.ptype||'')}</div>
+    <div class="fact"><span>יזם</span>${esc(s.developer||'—')}<br><span class="num" style="font-size:11px;color:var(--ink3);display:inline">${esc(s.developer_email||'אין מייל')}</span></div>
+    <div class="fact"><span>מנהל עבודה</span>${esc(s.foreman_name||'—')} ${esc(s.foreman_phone||'')}<br><span class="num" style="font-size:11px;color:var(--ink3);display:inline">${esc(s.foreman_email||'אין מייל')}</span></div>
+    <div class="fact"><span>תקופה</span>${fd(s.start_date)||'—'} עד ${fd(s.end_date)||'—'}</div>
+    ${s.near_edu?`<div class="fact"><span>מוסד חינוך</span>${esc(s.near_edu)}, ${s.edu_distance} מ'</div>`:''}
+    <div class="fact"><span>ציון</span><span class="score" style="display:inline;font-size:18px;color:var(--ink)">${s.score??'—'}</span></div>
+    <div class="fact"><span>קנסות פתוחים</span>${(+s.debt).toLocaleString('he-IL')} ש"ח</div>
+   </div>
+   <div class="acts">${next.map(k=>`<button class="btn dark sm" data-a="${k}">${NAMES[k]}</button>`).join('')}<button class="btn sm" id="fixLink">קישור התיקון למנהל העבודה</button></div>
+   <div class="sec"><h3>ממצאים</h3>${fs.length?fs.map(f=>{const late=!f.fixed_at&&new Date(f.due_at)<new Date();return `<div class="fd ${f.fixed_at?'fixed':late?'late':''}"><div>${esc(f.condition)}${f.note?': '+esc(f.note):''}<small>${f.fixed_at?'תוקן '+ft(f.fixed_at)+(f.fix_note?': '+esc(f.fix_note):''):'עד '+ft(f.due_at)+(late?' · באיחור'+(f.escalated?', נשלחה המלצת קנס':''):'')}${f.fined_at?` · קנס ${(+f.fine_amount).toLocaleString('he-IL')} ש"ח${f.paid_at?' שולם':''}`:''}</small></div>
+     <div class="ac">${!f.fined_at&&f.escalated?`<input type="number" min="0" placeholder="סכום" id="fa${f.id}"><button class="btn bad sm" data-fine="${f.id}">חתימה על קנס</button>`:''}${f.fined_at&&!f.paid_at?`<button class="btn sm" data-paid="${f.id}">שולם</button>`:''}</div></div>`}).join(''):'<p style="color:var(--ink3);font-size:14px">אין ממצאים.</p>'}</div>
+   <div class="sec"><h3>יומן האתר</h3><ul class="tl">${ev.map(e=>`<li><span class="d">${ft(e.created_at)}</span><span>${esc(e.title)}</span></li>`).join('')}</ul></div>
+   <div class="sec"><h3>הודעות שיצאו (${ob.length})</h3><ul class="tl">${ob.map(o=>`<li style="cursor:pointer" data-ob="${o.id}"><span class="d">${ft(o.created_at)}</span><span><b style="font-family:var(--f-h);font-weight:500">${esc(o.role_title)}</b> · ${esc(o.subj)} <span class="clock ${o.status==='sent'?'ok':o.status==='failed'?'bad':'warn'}">${STATN[o.status]}</span></span></li>`).join('')}</ul></div>`;
+  $('drawer').classList.add('on');
+  $('drawerPn').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;closeSite();
+    if(a==='e6'){show('insp');$('iSite').value=pn;return}
+    evType=a==='close'?'close':a;show('event');setTimeout(()=>{const sel=document.querySelector('#evForm [name=permit]');if(sel)sel.value=pn},0)});
+  $('fixLink').onclick=async()=>{try{const l=await rpc('ac_site_fix_link',{p_key:KEY,p_permit:pn});await navigator.clipboard.writeText(l);toast('הקישור הועתק. מנהל העבודה סוגר ממנו ממצאים, בלי מפתח')}catch(e){toast(e.message,1)}};
+  $('drawerPn').querySelectorAll('[data-fine]').forEach(b=>b.onclick=async()=>{const v=+$('fa'+b.dataset.fine).value;if(!v){toast('חסר סכום',1);return}
+    try{await rpc('ac_fine',{p_key:KEY,p_finding:+b.dataset.fine,p_amount:v});await load();openSite(pn);toast('הקנס נרשם בכרטיס ובגבייה')}catch(e){toast(e.message,1)}});
+  $('drawerPn').querySelectorAll('[data-paid]').forEach(b=>b.onclick=async()=>{try{await rpc('ac_fine_paid',{p_key:KEY,p_finding:+b.dataset.paid});await load();openSite(pn)}catch(e){toast(e.message,1)}});
+  $('drawerPn').querySelectorAll('[data-ob]').forEach(li=>li.onclick=()=>{obSel=+li.dataset.ob;closeSite();show('out')});
+}
+function closeSite(){$('drawer').classList.remove('on');if(location.hash.startsWith('#site='))history.replaceState(null,'','#'+view)}
+$('drawer').onclick=e=>{if(e.target.id==='drawer')closeSite()};
+
+/* ---------- events ---------- */
+const EV=[
+ {k:'e1',n:1,t:'היתר ניתן',s:'פותח כרטיס אתר'},
+ {k:'e2',n:2,t:'טופס 2 אושר',s:'מפעיל גם את 3 ו-4'},
+ {k:'fence',n:'',t:'הגדר הוקמה',s:'מתחיל את שעון הגידור'},
+ {k:'ground',n:'',t:'עלייה לקרקע',s:'עוצר את שעון הגידור'},
+ {k:'e8',n:8,t:'פנייה במוקד',s:'שעון סגירה למנהל העבודה'},
+ {k:'e9',n:9,t:'בקשת טופס 4',s:'סיור השבה ובדיקת קנסות'},
+ {k:'close',n:'',t:'השבה אושרה',s:'סוגר את האתר'}
+];
+const siteSel=(stages)=>`<label class="l full"><span class="req">אתר</span><select name="permit" required>${S.sites.filter(s=>!stages||stages.includes(s.stage)).map(s=>`<option value="${esc(s.permit_no)}">${esc(s.address)} · ${esc(s.permit_no)} · ${STN[s.stage]}</option>`).join('')||'<option value="">אין אתר בשלב הזה</option>'}</select></label>`;
+const inp=(n,l,o={})=>`<label class="l ${o.full?'full':''}"><span class="${o.req?'req':''}">${l}</span><input name="${n}" type="${o.type||'text'}" ${o.req?'required':''} ${o.ltr?'dir="ltr"':''} ${o.ph?`placeholder="${o.ph}"`:''} value="${o.v||''}">${o.hint?`<small>${o.hint}</small>`:''}</label>`;
+const today=()=>new Date().toISOString().slice(0,10);
+function drawEvent(){
+  $('evs').innerHTML=EV.map(e=>`<button class="evb ${evType===e.k?'on':''}" data-k="${e.k}"><span class="num">${e.n||'·'}</span><span class="t">${e.t}</span><small>${e.s}</small></button>`).join('');
+  $('evs').querySelectorAll('.evb').forEach(b=>b.onclick=()=>{evType=b.dataset.k;$('evRes').className='res';drawEvent()});
+  const f=$('evForm');let h='';
+  if(evType==='e1'){h=inp('permit_no','מספר היתר',{req:1})+inp('address','כתובת',{req:1})+inp('rova','רובע',{ph:'למשל ג\''})+inp('segment','מקטע רחוב',{hint:'שם הרחוב ובין אילו צמתים. אותו שם לאותו מקטע: כך מזוהה עומס.'})+
+    `<label class="l"><span>סוג פרויקט</span><select name="ptype"><option>L</option><option selected>M</option><option>S</option></select></label>`+inp('start_date','צפי תחילת עבודות',{type:'date'})+inp('developer','יזם')+inp('developer_email','מייל היזם',{type:'email',ltr:1})+inp('contractor','קבלן')+
+    `<div class="what"><b>מה יקרה:</b> נפתח כרטיס אתר. מנהלת הרובע מקבלת "אתר חדש ברובע", והיזם מקבל את 8 תנאי הסף ואת השעונים.</div>`}
+  if(evType==='e2'){h=siteSel(['permit','form2'])+inp('start_date','תחילת עבודות',{type:'date'})+inp('end_date','סיום משוער',{type:'date'})+inp('foreman_name','מנהל עבודה')+inp('foreman_phone','טלפון מנהל עבודה 24/7',{ltr:1})+inp('foreman_email','מייל מנהל עבודה',{type:'email',ltr:1})+inp('pr_phone','טלפון נציג פניות הציבור',{ltr:1})+
+    inp('plan_url','קישור לתוכנית ההתארגנות',{ltr:1,full:1})+inp('walk_route','מעבר הולכי הרגל המאושר',{full:1})+inp('infra_note','תשתיות בתחום',{full:1,ph:'עצים, עמודי תאורה, תמרורים, תחנה'})+inp('segment','מקטע רחוב',{hint:'אם לא הוזן בהיתר'})+
+    inp('near_edu','מוסד חינוך קרוב',{ph:'שם הגן או בית הספר'})+inp('edu_distance','מרחק ממוסד החינוך, במטרים',{type:'number',hint:`עד ${S.settings.radius} מ' מפעיל תיאום בטיחות עם החינוך`})+inp('edu_meeting','מועד תיאום עם החינוך',{hint:'לא חובה'})+
+    `<div class="what"><b>מה יקרה:</b> ארבע הודעות יוצאות מיד: פיקוח עירוני, מוקד 106, מנהלת הרובע ואגפי התשתית. אם יש מוסד חינוך ברדיוס, גם תיאום בטיחות. אם במקטע ${S.settings.seg} אתרים פעילים או יותר, אדריכלית העיר מקבלת "מקטע עומס".</div>`}
+  if(evType==='fence'){h=siteSel(['form2','fenced'])+inp('date','תאריך הקמת הגדר',{type:'date',v:today()})+`<div class="what"><b>מה יקרה:</b> שעון גידור של ${S.settings.fence} ימים מתחיל. 14 ימים לפני הסוף היזם מקבל תזכורת, ובסוף הפיקוח על הבנייה מקבל התראה.</div>`}
+  if(evType==='ground'){h=siteSel(['fenced'])+inp('date','תאריך עלייה לקרקע',{type:'date',v:today()})+`<div class="what"><b>מה יקרה:</b> שעון הגידור נעצר, והאתר עובר לביצוע ונכנס למסלול הביקורת היומי.</div>`}
+  if(evType==='e8'){h=siteSel(['form2','fenced','building','form4'])+inp('ref','מספר פנייה במוקד',{ltr:1})+inp('resident_email','מייל הפונה',{type:'email',ltr:1,hint:'לא חובה. אם יש, הפונה מקבל מענה עם שם האחראי.'})+`<label class="l full"><span class="req">תוכן הפנייה</span><textarea name="text" rows="3" required></textarea></label>`+
+    `<div class="what"><b>מה יקרה:</b> מנהל העבודה והפיקוח העירוני מקבלים את הפנייה עם שעון של ${S.settings.comp} שעות. לא נסגרה בזמן: המלצת קנס.</div>`}
+  if(evType==='e9'){h=siteSel(['building','fenced','form4'])+inp('tour','מועד סיור ההשבה',{ph:'למשל יום ג\' 10:00'})+`<div class="what"><b>מה יקרה:</b> זימון לסיור לרובע, לאדריכלות העיר ולפיקוח. היזם מקבל את רשימת הפריטים הפתוחים ואת יתרת הקנסות. החסימה עצמה תלויה בחוות הדעת המשפטית.</div>`}
+  if(evType==='close'){h=siteSel(['form4'])+`<div class="what"><b>מה יקרה:</b> ההשבה נרשמת כמאושרת, והאתר יוצא מהשעון.</div>`}
+  f.innerHTML=h+`<div class="full"><button class="btn dark" type="submit">רישום האירוע</button></div>`;
+}
+$('evForm').onsubmit=async e=>{
+  e.preventDefault();const d=Object.fromEntries(new FormData(e.target).entries());const r=$('evRes');
+  try{let out;
+    if(evType==='e1')out=await rpc('ac_permit_issued',{p_key:KEY,d});
+    if(evType==='e2'){const p=d.permit;delete d.permit;out=await rpc('ac_form2',{p_key:KEY,p_permit:p,d})}
+    if(evType==='fence')out=await rpc('ac_fence_up',{p_key:KEY,p_permit:d.permit,p_date:d.date||null});
+    if(evType==='ground')out=await rpc('ac_ground',{p_key:KEY,p_permit:d.permit,p_date:d.date||null});
+    if(evType==='e8')out=await rpc('ac_complaint',{p_key:KEY,p_permit:d.permit,p_text:d.text,p_ref:d.ref||null,p_resident_email:d.resident_email||null});
+    if(evType==='e9')out=await rpc('ac_form4',{p_key:KEY,p_permit:d.permit,p_tour:d.tour||null});
+    if(evType==='close')out=await rpc('ac_close',{p_key:KEY,p_permit:d.permit});
+    const before=S.outbox.length?S.outbox[0].id:0;await load();
+    const n=S.outbox.filter(o=>o.id>before).length;
+    r.className='res on ok';r.innerHTML=`נרשם. <b>${n} הודעות</b> נכתבו לדואר היוצא${out&&out.e3?' · כולל תיאום עם החינוך':''}${out&&out.e4?' · המקטע סומן כמקטע עומס':''}${out&&out.blocked?' · <b>טופס 4 מסומן חסום</b>':''}. <a href="#out" onclick="show('out');return false">לדואר היוצא</a>`;
+    if(evType==='e1')e.target.reset();
+  }catch(err){r.className='res on err';r.textContent=err.message}
+};
+
+/* ---------- inspection ---------- */
+let IC={};
+function drawInsp(){
+  if(!$('iSite')){
+    $('inspHead').innerHTML=`<label class="l"><span class="req">אתר</span><select id="iSite"></select></label><label class="l"><span>שם המפקח</span><input id="iName" value="${esc(localStorage.getItem('atar-insp')||'')}"></label>`;
+  }
+  const cur=$('iSite').value;
+  $('iSite').innerHTML=S.sites.filter(s=>['form2','fenced','building','form4'].includes(s.stage)).map(s=>`<option value="${esc(s.permit_no)}">${esc(s.address)} · ${esc(s.permit_no)}</option>`).join('')||'<option value="">אין אתר פעיל</option>';
+  if(cur)$('iSite').value=cur;
+  if(!$('conds').children.length){
+    S.conditions.forEach((c,i)=>{IC['c'+(i+1)]=true});
+    $('conds').innerHTML=S.conditions.map((c,i)=>`<div class="cond" id="cd${i+1}"><span><span class="ix">${i+1}</span>${esc(c)}</span><div class="yn"><button class="y on" data-i="${i+1}" data-v="1" type="button">תקין</button><button class="n" data-i="${i+1}" data-v="0" type="button">ממצא</button></div><textarea rows="2" id="cn${i+1}" placeholder="מה נמצא"></textarea></div>`).join('');
+    $('conds').querySelectorAll('.yn button').forEach(b=>b.onclick=()=>{const i=b.dataset.i,ok=b.dataset.v==='1';IC['c'+i]=ok;
+      $('cd'+i).classList.toggle('fail',!ok);$('cd'+i).querySelector('.y').classList.toggle('on',ok);$('cd'+i).querySelector('.n').classList.toggle('on',!ok);
+      $('inspScore').textContent=Math.round(Object.values(IC).filter(Boolean).length*100/8)});
+    $('inspScore').textContent=100;
+  }
+}
+$('inspBtn').onclick=async()=>{
+  const pn=$('iSite').value;if(!pn){toast('אין אתר',1);return}
+  const c={...IC};for(let i=1;i<=8;i++)if(!c['c'+i])c['n'+i]=$('cn'+i).value;
+  localStorage.setItem('atar-insp',$('iName').value);
+  try{const r=await rpc('ac_inspect',{p_key:KEY,p_permit:pn,p_inspector:$('iName').value,p_c:c,p_note:null});
+    $('inspRes').className='res on ok';$('inspRes').innerHTML=`נשמר. ציון <b>${r.score}</b>. ${r.findings?`${r.findings} ממצאים נשלחו למנהל העבודה וליזם, עם שעון של ${S.settings.fix} שעות.`:'אין ממצאים.'}`;
+    $('conds').innerHTML='';await load();drawInsp();
+  }catch(e){$('inspRes').className='res on err';$('inspRes').textContent=e.message}
+};
+
+/* ---------- outbox ---------- */
+function drawOut(){
+  const all=S.outbox,c=s=>all.filter(o=>o.status===s).length;
+  $('outH').textContent=`${all.length} הודעות: ${c('sent')} נשלחו, ${c('pending')} ממתינות, ${c('no_address')+all.filter(o=>!o.to_email&&o.status==='pending').length} בלי כתובת`;
+  $('obTools').innerHTML=[['all','הכול'],['pending','ממתינות'],['sent','נשלחו'],['failed','נכשלו'],['noaddr','בלי כתובת']].map(([k,t])=>`<button class="chip ${obFilter===k?'on':''}" data-f="${k}">${t}</button>`).join('')+
+    `<span style="margin-inline-start:auto"></span><button class="btn sm" id="holdBtn" title="מסמן את כל הממתינות כמוחזקות, כדי שלא יישלחו כשמפעילים שליחה">החזקת הממתינות</button><button class="btn sm" id="runBtn2">הרצה עכשיו</button>`;
+  $('obTools').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{obFilter=b.dataset.f;drawOut()});
+  $('holdBtn').onclick=async()=>{try{await rpc('ac_hold_pending',{p_key:KEY});await load();toast('הממתינות סומנו כמוחזקות')}catch(e){toast(e.message,1)}};
+  $('runBtn2').onclick=runNow;
+  const list=all.filter(o=>obFilter==='all'||(obFilter==='noaddr'?!o.to_email:o.status===obFilter));
+  $('obList').innerHTML=list.map(o=>`<div class="obi ${obSel===o.id?'on':''}" data-id="${o.id}"><i class="st ${o.status}"></i><span>${esc(o.subj)}</span><span class="w">אל ${esc(o.role_title)}${o.to_email?'':' · אין כתובת'}</span><small>${ft(o.created_at)} · ${STATN[o.status]}</small></div>`).join('')||'<div class="empty">אין הודעות בסינון הזה.</div>';
+  $('obList').querySelectorAll('.obi').forEach(d=>d.onclick=()=>{obSel=+d.dataset.id;drawOut()});
+  const o=all.find(x=>x.id===obSel)||list[0];
+  $('obMail').innerHTML=o?`<div class="mh"><span>מאת</span><div>שעון האתר</div><span>אל</span><div>${esc(o.role_title)} <span class="num" style="font-size:12px;color:var(--ink3)">${esc(o.to_email||'אין כתובת: ממלאים באנשי קשר')}</span></div><span>נושא</span><div class="subj">${esc(o.subj)}</div></div><div class="mb">${esc(o.body)}</div><div class="mf"><span>${STATN[o.status]}${o.sent_at?' · '+ft(o.sent_at):''}${o.error?' · '+esc(o.error):''}</span><button class="btn sm" id="cpMail" style="margin-inline-start:auto">העתקה</button></div>`:'';
+  if(o)$('cpMail').onclick=()=>navigator.clipboard.writeText(`נושא: ${o.subj}\n\n${o.body}`).then(()=>toast('הועתק'));
+}
+async function runNow(){try{const r=await rpc('ac_run_now',{p_key:KEY});await load();const s=r.send||{};toast(s.error?`המתזמן רץ. השליחה: ${s.error}`:`המתזמן רץ. נשלחו ${s.sent||0}`,!!s.error)}catch(e){toast(e.message,1)}}
+
+/* ---------- contacts ---------- */
+function drawPeople(){
+  $('ctT').innerHTML=`<thead><tr><th>תפקיד</th><th>שם התיבה</th><th>רובע</th><th>מייל</th><th>טלפון</th><th>פעיל</th><th></th></tr></thead><tbody>`+
+   S.contacts.map(c=>`<tr data-id="${c.id}"><td><select data-k="role">${Object.entries(ROLES).map(([k,t])=>`<option value="${k}" ${c.role===k?'selected':''}>${t}</option>`).join('')}</select></td>
+    <td><input data-k="title" value="${esc(c.title)}"></td><td><input data-k="rova" value="${esc(c.rova||'')}" placeholder="כל הרובעים" style="width:90px"></td>
+    <td><input class="e" data-k="email" type="email" value="${esc(c.email||'')}" placeholder="role@..."></td><td><input class="e" data-k="phone" value="${esc(c.phone||'')}"></td>
+    <td><input data-k="active" type="checkbox" ${c.active?'checked':''} style="width:auto"></td>
+    <td style="white-space:nowrap"><button class="btn dark sm" data-save>שמירה</button> <button class="btn sm" data-del title="מחיקה">×</button></td></tr>`).join('')+'</tbody>';
+  $('ctT').querySelectorAll('input,select').forEach(i=>i.oninput=()=>i.closest('tr').classList.add('dirty'));
+  $('ctT').querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{const tr=b.closest('tr'),c={id:tr.dataset.id};
+    tr.querySelectorAll('[data-k]').forEach(i=>c[i.dataset.k]=i.type==='checkbox'?i.checked:i.value);
+    try{await rpc('ac_contact_save',{p_key:KEY,c});tr.classList.remove('dirty');await load();toast('נשמר')}catch(e){toast(e.message,1)}});
+  $('ctT').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('למחוק את השורה?'))return;try{await rpc('ac_contact_delete',{p_key:KEY,p_id:+b.closest('tr').dataset.id});await load()}catch(e){toast(e.message,1)}});
+}
+$('ctAdd').onclick=async()=>{try{await rpc('ac_contact_save',{p_key:KEY,c:{role:'rova',title:'מנהלת הרובע',rova:''}});await load()}catch(e){toast(e.message,1)}};
+
+/* ---------- settings ---------- */
+const PRM=[['notify','יעד יידוע אחרי טופס 2','דקות'],['radius','רדיוס ממוסד חינוך','מ\''],['seg','סף מקטע עומס','אתרים'],['fence','חלון הגידור','ימים'],['fix','זמן לתיקון ממצא','שעות'],['comp','זמן מענה לפנייה','שעות']];
+let MODE=null;
+function drawSettings(){
+  $('params').innerHTML=PRM.map(([k,t,u])=>`<div class="pm"><label>${t} · ${u}<input type="number" min="1" data-k="${k}" value="${esc(S.settings[k])}"></label></div>`).join('');
+  MODE=MODE||S.settings.send_mode;
+  $('modes').innerHTML=[['off','כבוי','ההודעות נכתבות ונשמרות בדואר היוצא, ולא נשלחות.'],['test','ניסיון','כל ההודעות נשלחות לכתובת אחת, עם שם הנמען בנושא.'],['live','חי','כל הודעה נשלחת לתיבת התפקיד שלה. רק אחרי שאנשי הקשר מולאו ואומתו.']]
+    .map(([k,t,d])=>`<button class="mo ${MODE===k?'on':''}" data-m="${k}"><b>${t}</b><small>${d}</small></button>`).join('');
+  $('modes').querySelectorAll('.mo').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;drawSettings()});
+  if(document.activeElement!==$('testTo'))$('testTo').value=S.settings.test_to||'';
+  if(document.activeElement!==$('fromAddr'))$('fromAddr').value=S.settings.from_addr||'';
+  $('keyState').textContent=S.has_key?'שמור בכספת':'עוד לא הוזן';
+}
+$('paramSave').onclick=async()=>{const s={};document.querySelectorAll('#params input').forEach(i=>s[i.dataset.k]=i.value);try{await rpc('ac_settings_save',{p_key:KEY,s});await load();toast('הפרמטרים נשמרו. השעונים הבאים יחושבו לפיהם')}catch(e){toast(e.message,1)}};
+$('sendSave').onclick=async()=>{
+  if(MODE==='live'&&!confirm('במצב חי ההודעות נשלחות לאנשים אמיתיים, כולל כל ההודעות שממתינות עכשיו. להמשיך?'))return;
+  try{await rpc('ac_settings_save',{p_key:KEY,s:{send_mode:MODE,test_to:$('testTo').value.trim(),from_addr:$('fromAddr').value.trim()}});await load();toast('נשמר')}catch(e){toast(e.message,1)}};
+$('keySave').onclick=async()=>{try{await rpc('ac_set_send_key',{p_key:KEY,p_api:$('apiKey').value.trim()});$('apiKey').value='';await load();toast('המפתח נשמר בכספת')}catch(e){toast(e.message,1)}};
+$('runNow').onclick=runNow;
+$('demoClear').onclick=async()=>{if(!confirm('למחוק את שלושת אתרי הדוגמה ואת ההודעות שלהם?'))return;try{const r=await rpc('ac_demo_clear',{p_key:KEY});await load();toast(`נמחקו ${r.sites} אתרי דוגמה`)}catch(e){toast(e.message,1)}};
+
+/* ---------- foreman fix page ---------- */
+async function fixMode(tok){
+  $('tabs').style.display='none';$('modeChip').style.display='none';
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-fix'));
+  const v=$('v-fix');
+  try{
+    const d=await rpc('ac_fix_info',{p_token:tok});
+    if(!d){v.innerHTML='<div class="gate"><h2 class="h2">הקישור לא תקין</h2></div>';return}
+    v.innerHTML=`<div class="gate" style="margin-top:4vh;max-width:680px"><div class="kicker">שעון האתר · למנהל העבודה</div><h2 class="h2">${esc(d.address)}</h2>
+     <p class="lead">${d.findings.length?`${d.findings.length} ממצאים פתוחים. אחרי שמתקנים, כותבים בשורה מה נעשה ולוחצים "תוקן".`:'אין ממצאים פתוחים. תודה.'}</p>
+     <div style="margin-top:16px">${d.findings.map(f=>`<div class="cond fail" style="grid-template-columns:1fr"><span><b style="font-family:var(--f-h);font-weight:500">${esc(f.condition)}</b>${f.note?'<br>'+esc(f.note):''}<br><small style="color:var(--ink3)">עד ${ft(f.due_at)}</small></span><textarea rows="2" id="fx${f.id}" placeholder="מה תוקן" style="display:block"></textarea><button class="btn dark" data-fx="${f.id}" style="justify-self:start">תוקן</button></div>`).join('')}</div></div>`;
+    v.querySelectorAll('[data-fx]').forEach(b=>b.onclick=async()=>{const n=$('fx'+b.dataset.fx).value.trim();if(!n){toast('כותבים מה תוקן',1);return}
+      try{await rpc('ac_fix',{p_token:tok,p_finding:+b.dataset.fx,p_note:n});toast('נרשם. הפיקוח יראה את זה בכרטיס האתר');fixMode(tok)}catch(e){toast(e.message,1)}});
+  }catch(e){v.innerHTML=`<div class="gate"><h2 class="h2">לא הצלחתי לטעון</h2><p class="lead">${esc(e.message)}</p></div>`}
+}
+
+/* ---------- boot ---------- */
+async function boot(){
+  if(qs.get('fix')){fixMode(qs.get('fix'));return}
+  if(!KEY){document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-gate'));$('tabs').style.display='none';return}
+  try{await load()}catch(e){localStorage.removeItem(LSK);KEY='';document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-gate'));$('tabs').style.display='none';toast(e.message,1);return}
+  $('tabs').style.display='';
+  const h=location.hash.slice(1);
+  if(h.startsWith('site=')){show('board');openSite(decodeURIComponent(h.slice(5)))}
+  else show(['board','event','insp','out','people','settings'].includes(h)?h:'board');
+  setInterval(()=>{if(!document.hidden&&!$('drawer').classList.contains('on'))load().catch(()=>{})},60000);
+}
+$('gateBtn').onclick=()=>{KEY=$('gateKey').value.trim();localStorage.setItem(LSK,KEY);boot()};
+boot();
+</script>
+</body>
+</html>
