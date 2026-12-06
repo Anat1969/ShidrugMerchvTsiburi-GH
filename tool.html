@@ -129,6 +129,13 @@ label.l small{font-family:var(--f-b);color:var(--ink3);font-size:11px}
 .cond.fail textarea{display:block}
 .cond.fail{background:var(--bad-soft)}
 .sc{font-family:var(--f-n);font-size:44px;font-weight:300}
+.insp{max-width:860px}
+.gch{display:flex;align-items:baseline;gap:10px;border-top:2px solid var(--ink);padding-top:8px;margin:20px 0 8px}
+.gch b{font-family:var(--f-h);font-weight:500;font-size:17px}
+.gch small{color:var(--ink3);font-size:12px}
+.gch .btn{margin-inline-start:auto}
+.cond.ok{background:var(--good-soft)}
+.cond .gm{display:block;font-family:var(--f-h);font-size:11px;color:var(--ink3);margin-top:2px}
 
 /* outbox */
 .ob-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:16px 0}
@@ -256,8 +263,9 @@ table.ct tr.dirty td{background:var(--mark-soft)}
 <section class="view" id="v-insp">
   <div class="insp">
     <div class="kicker">ביקורת שטח · אירוע 6</div>
-    <h2 class="h2">שמונה תנאי סף, לחיצה לכל אחד</h2>
+    <h2 class="h2" id="inspH">הסעיפים שחלים על האתר, לחיצה לכל אחד</h2>
     <form class="f" id="inspHead" style="margin-top:16px" autocomplete="off"></form>
+    <div class="ob-tools" id="iMode" style="margin:14px 0 4px"></div>
     <div id="conds" style="margin-top:14px"></div>
     <div style="display:flex;align-items:center;gap:16px;margin-top:14px"><span class="sc" id="inspScore">0</span><span class="lead" style="margin:0">ציון האתר בביקורת הזו. ממצא פותח שעון לתיקון ונשלח למנהל העבודה לבד.</span></div>
     <button class="btn dark" id="inspBtn" style="margin-top:12px">שמירת הביקורת</button>
@@ -288,7 +296,7 @@ table.ct tr.dirty td{background:var(--mark-soft)}
   <div class="kicker">מסמכים</div>
   <h2 class="h2">כל מה שהמערכת כותבת, נערך כאן</h2>
   <p class="lead">שני מסמכים חיים: <b>ההנחיות התכנוניות והעיצוביות לאתר</b>, שנערכות בדף שלהן במצב עריכה, ו<b>17 תבניות המייל</b> שהמנוע שולח. שינוי בתבנית חל על כל הודעה שתיכתב מעכשיו. שדות בסוגריים מרובעים כפולים מתמלאים מכרטיס האתר, ושדות בסוגריים מסולסלים כפולים מהפרמטרים.</p>
-  <div class="ob-tools"><a class="btn dark" href="guide.html">פתיחת ההנחיות לאתר</a><a class="btn" href="guide.html#deck">המצגת לבעלי העניין</a><span style="font-size:13px;color:var(--ink3)">בדף ההנחיות: "עריכה" בסרגל העליון</span></div>
+  <div class="ob-tools"><a class="btn dark" href="guide.html">פתיחת ההנחיות לאתר</a><a class="btn" href="guide.html#deck">המצגת לבעלי העניין</a><a class="btn" href="guide.html#media">סרטונים וחומרים נלווים</a><span style="font-size:13px;color:var(--ink3)">בדף ההנחיות: "עריכה" בסרגל העליון</span></div>
   <div class="obgrid"><div class="oblist" id="tpList"></div><div class="mail" id="tpEd"></div></div>
 </section>
 
@@ -495,29 +503,68 @@ $('evForm').onsubmit=async e=>{
 
 /* ---------- inspection ---------- */
 let IC={};
-function drawInsp(){
+let IMODE='guide', GD=null, GI={};
+const STAGE_GATES={form2:['f2'],fenced:['f2','lic','run'],building:['f2','lic','run'],form4:['f2','lic','run','f4']};
+const GATE_N={f2:'טופס 2',lic:'רישיון עבודה',run:'בזמן הביצוע',f4:'טופס 4'};
+function guideFor(site){
+  if(!GD||!site)return [];
+  const gates=STAGE_GATES[site.stage]||['f2','lic','run'],sz=site.ptype||'M';
+  return GD.items.filter(i=>i.who==='dev'&&i.sizes.includes(sz)&&gates.includes(i.gate));
+}
+async function drawInsp(){
   if(!$('iSite')){
     $('inspHead').innerHTML=`<label class="l"><span class="req">אתר</span><select id="iSite"></select></label><label class="l"><span>שם המפקח</span><input id="iName" value="${esc(localStorage.getItem('atar-insp')||'')}"></label>`;
+    $('iSite').onchange=()=>{GI={};$('conds').innerHTML='';drawInsp()};
   }
   const cur=$('iSite').value;
   $('iSite').innerHTML=S.sites.filter(s=>['form2','fenced','building','form4'].includes(s.stage)).map(s=>`<option value="${esc(s.permit_no)}">${esc(s.address)} · ${esc(s.permit_no)}</option>`).join('')||'<option value="">אין אתר פעיל</option>';
   if(cur)$('iSite').value=cur;
-  if(!$('conds').children.length){
-    S.conditions.forEach((c,i)=>{IC['c'+(i+1)]=true});
-    $('conds').innerHTML=S.conditions.map((c,i)=>`<div class="cond" id="cd${i+1}"><span><span class="ix">${i+1}</span>${esc(c)}</span><div class="yn"><button class="y on" data-i="${i+1}" data-v="1" type="button">תקין</button><button class="n" data-i="${i+1}" data-v="0" type="button">ממצא</button></div><textarea rows="2" id="cn${i+1}" placeholder="מה נמצא"></textarea></div>`).join('');
-    $('conds').querySelectorAll('.yn button').forEach(b=>b.onclick=()=>{const i=b.dataset.i,ok=b.dataset.v==='1';IC['c'+i]=ok;
-      $('cd'+i).classList.toggle('fail',!ok);$('cd'+i).querySelector('.y').classList.toggle('on',ok);$('cd'+i).querySelector('.n').classList.toggle('on',!ok);
-      $('inspScore').textContent=Math.round(Object.values(IC).filter(Boolean).length*100/8)});
-    $('inspScore').textContent=100;
+  if(!GD){try{GD=await rpc('ac_guide_get')}catch(e){IMODE='eight'}}
+  const site=S.sites.find(x=>x.permit_no===$('iSite').value), its=guideFor(site);
+  $('iMode').innerHTML=`<button class="chip ${IMODE==='guide'?'on':''}" data-m="guide">לפי ההנחיות: ${its.length} סעיפים לאתר הזה</button><button class="chip ${IMODE==='eight'?'on':''}" data-m="eight">8 תנאי סף, ביקורת מהירה</button>`+
+    (site&&IMODE==='guide'?`<span style="font-size:12px;color:var(--ink3)">פרויקט ${esc(site.ptype||'M')} · שלב ${STN[site.stage]} · רק סעיפים באחריות היזם והקבלן</span><a class="btn sm" href="guide.html?case=${encodeURIComponent(site.permit_no)}" style="margin-inline-start:auto">הצ'קליסט המלא</a>`:'');
+  $('iMode').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{IMODE=b.dataset.m;$('conds').innerHTML='';drawInsp()});
+  if(IMODE==='eight'){
+    $('inspH').textContent='שמונה תנאי סף, לחיצה לכל אחד';
+    if(!$('conds').children.length){
+      IC={};S.conditions.forEach((c,i)=>{IC['c'+(i+1)]=true});
+      $('conds').innerHTML=S.conditions.map((c,i)=>`<div class="cond" id="cd${i+1}"><span><span class="ix">${i+1}</span>${esc(c)}</span><div class="yn"><button class="y on" data-i="${i+1}" data-v="1" type="button">תקין</button><button class="n" data-i="${i+1}" data-v="0" type="button">ממצא</button></div><textarea rows="2" id="cn${i+1}" placeholder="מה נמצא"></textarea></div>`).join('');
+      $('conds').querySelectorAll('.yn button').forEach(b=>b.onclick=()=>{const i=b.dataset.i,ok=b.dataset.v==='1';IC['c'+i]=ok;
+        $('cd'+i).classList.toggle('fail',!ok);$('cd'+i).querySelector('.y').classList.toggle('on',ok);$('cd'+i).querySelector('.n').classList.toggle('on',!ok);
+        $('inspScore').textContent=Math.round(Object.values(IC).filter(Boolean).length*100/8)});
+      $('inspScore').textContent=100;
+    }
+    return;
   }
+  $('inspH').textContent=site?`${its.length} סעיפים חלים על ${site.address}`:'בוחרים אתר';
+  if($('conds').children.length)return;
+  const chs=GD.chapters.map((c,ci)=>({c,ci,list:its.filter(i=>i.ch===c.k)})).filter(x=>x.list.length);
+  $('conds').innerHTML=chs.map(({c,ci,list})=>`<div class="gch"><b>${ci+1}. ${esc(c.title)}</b><small>${list.length} סעיפים</small><button class="btn sm" type="button" data-allok="${c.k}">הכול תקין בפרק</button></div>`+
+    list.map(i=>{const ix=GD.items.filter(x=>x.ch===i.ch).indexOf(i)+1;
+      return `<div class="cond" id="gi${i.id}"><span><span class="ix">${ci+1}.${ix}</span>${esc(i.txt)}<span class="gm">${GATE_N[i.gate]} · ${i.src}</span></span><div class="yn"><button class="y" data-g="${i.id}" data-v="1" type="button">תקין</button><button class="n" data-g="${i.id}" data-v="0" type="button">ממצא</button></div><textarea rows="2" id="gn${i.id}" placeholder="מה נמצא"></textarea></div>`}).join('')).join('')
+    ||'<div class="empty">אין סעיפים שחלים על האתר בשלב הזה.</div>';
+  const mark=(id,ok)=>{GI[id]=ok;const el=$('gi'+id);el.classList.toggle('fail',!ok);el.classList.toggle('ok',ok);el.querySelector('.y').classList.toggle('on',ok);el.querySelector('.n').classList.toggle('on',!ok);score()};
+  const score=()=>{const v=Object.values(GI);$('inspScore').textContent=v.length?Math.round(v.filter(Boolean).length*100/v.length):'–';
+    $('inspBtn').textContent=v.length?`שמירת הביקורת: ${v.length} מתוך ${its.length} נבדקו`:'שמירת הביקורת'};
+  $('conds').querySelectorAll('.yn button').forEach(b=>b.onclick=()=>mark(b.dataset.g,b.dataset.v==='1'));
+  $('conds').querySelectorAll('[data-allok]').forEach(b=>b.onclick=()=>its.filter(i=>i.ch===b.dataset.allok).forEach(i=>{if(GI[i.id]!==false)mark(i.id,true)}));
+  score();
 }
 $('inspBtn').onclick=async()=>{
   const pn=$('iSite').value;if(!pn){toast('אין אתר',1);return}
-  const c={...IC};for(let i=1;i<=8;i++)if(!c['c'+i])c['n'+i]=$('cn'+i).value;
   localStorage.setItem('atar-insp',$('iName').value);
-  try{const r=await rpc('ac_inspect',{p_key:KEY,p_permit:pn,p_inspector:$('iName').value,p_c:c,p_note:null});
-    $('inspRes').className='res on ok';$('inspRes').innerHTML=`נשמר. ציון <b>${r.score}</b>. ${r.findings?`${r.findings} ממצאים נשלחו למנהל העבודה וליזם, עם שעון של ${S.settings.fix} שעות.`:'אין ממצאים.'}`;
-    $('conds').innerHTML='';await load();drawInsp();
+  try{
+    let r;
+    if(IMODE==='guide'){
+      const items={};Object.entries(GI).forEach(([id,ok])=>{items[id]={ok,note:ok?'':$('gn'+id).value}});
+      if(!Object.keys(items).length){toast('מסמנים לפחות סעיף אחד',1);return}
+      r=await rpc('ac_inspect_guide',{p_key:KEY,p_permit:pn,p_inspector:$('iName').value,p_items:items,p_note:null});
+    }else{
+      const c={...IC};for(let i=1;i<=8;i++)if(!c['c'+i])c['n'+i]=$('cn'+i).value;
+      r=await rpc('ac_inspect',{p_key:KEY,p_permit:pn,p_inspector:$('iName').value,p_c:c,p_note:null});
+    }
+    $('inspRes').className='res on ok';$('inspRes').innerHTML=`נשמר. ציון <b>${r.score}</b>${r.checked?` על ${r.checked} סעיפים`:''}. ${r.findings?`${r.findings} ממצאים נשלחו למנהל העבודה וליזם, עם שעון של ${S.settings.fix} שעות.`:'אין ממצאים.'}${IMODE==='guide'?' הסימונים נכנסו גם לצ\'קליסט של האתר.':''}`;
+    GI={};$('conds').innerHTML='';await load();drawInsp();
   }catch(e){$('inspRes').className='res on err';$('inspRes').textContent=e.message}
 };
 

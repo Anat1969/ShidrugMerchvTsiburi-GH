@@ -191,6 +191,43 @@ label.l small{font-family:var(--f-b);color:var(--ink3);font-size:12px}
 .dbtn:hover{background:#3a3a36}
 .dsrc{display:flex;gap:6px;margin-top:22px;flex-wrap:wrap;font-family:var(--f-h);font-size:13px;color:#b9b9b0;align-items:center}
 
+
+/* companion media */
+.media{margin-top:56px;border-top:2px solid var(--ink);padding-top:14px}
+.media h2{font-size:clamp(26px,2.4vw,40px);max-width:24ch}
+.media .lead{color:var(--ink2);max-width:62ch;margin:8px 0 0}
+.mgrid{display:grid;grid-template-columns:1.618fr 1fr;gap:var(--gut);margin-top:22px;align-items:start}
+.mgrid>*{min-width:0}
+.stage{background:#141412;border-radius:2px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+.stage .frame{aspect-ratio:16/9;width:100%;display:block;background:#141412;border:0}
+.stage .frame.doc{aspect-ratio:4/3}
+.stage .frame.audio{aspect-ratio:auto;height:180px}
+.stage img.frame{object-fit:contain;cursor:zoom-in}
+.cap{padding:14px 16px;color:#e9e9e3;display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:start}
+.cap b{font-family:var(--f-h);font-weight:500;font-size:18px;color:#fff;display:block}
+.cap small{color:#b0b0a7;font-size:13px}
+.cap .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.cap .btn{background:#2a2a27;color:#fff;box-shadow:none}
+.cap .btn:hover{background:#3a3a36}
+.tr{grid-column:1/-1;margin-top:6px}
+.tr summary{cursor:pointer;font-family:var(--f-h);font-size:13px;color:var(--mark)}
+.tr p{font-family:var(--f-q);font-size:17px;line-height:1.6;color:#dcdcd4;margin:10px 0 0;max-width:70ch}
+.tr .lvl{background:#2a2a27;color:#b0b0a7}
+.plist{display:flex;flex-direction:column;gap:6px}
+.pi{border:0;text-align:start;background:var(--wash);padding:12px 14px;border-radius:2px;cursor:pointer;display:grid;grid-template-columns:64px 1fr;gap:3px 12px;align-items:center;transition:background .15s}
+.pi:hover{background:#ecece6}
+.pi.on{background:var(--act);color:#fff}
+.pi .kd{grid-row:span 2;font-family:var(--f-h);font-size:11px;text-align:center;padding:16px 0;border-radius:2px;background:#fff;color:var(--ink2)}
+.pi.on .kd{background:var(--mark);color:var(--ink)}
+.pi b{font-family:var(--f-h);font-weight:500;font-size:15px}
+.pi small{font-size:12px;color:var(--ink3)}
+.pi.on small{color:#cfcfc8}
+.access{font-size:13px;background:var(--mark-soft);color:var(--lens);padding:10px 12px;border-radius:2px;margin-top:10px}
+.lightbox{position:fixed;inset:0;z-index:110;background:rgba(20,20,18,.94);display:none;overflow:auto;cursor:zoom-out}
+.lightbox.on{display:block}
+.lightbox img{display:block;max-width:none;width:min(2752px,180vw);margin:0 auto}
+@media (max-width:980px){.mgrid{grid-template-columns:1fr}}
+@media print{.media{display:none}}
 @media (max-width:980px){
   .hero,.doc,.sgrid{grid-template-columns:1fr}
   .toc{position:static;display:grid;grid-template-columns:1fr 1fr}
@@ -230,6 +267,7 @@ label.l small{font-family:var(--f-b);color:var(--ink3);font-size:12px}
   <a class="home" href="#top">הנחיות לאתר<small>תכנון ועיצוב המרחב הציבורי</small></a>
   <div class="ctrl">
     <button class="btn dark" id="deckBtn">מצגת<span class="lbl-long">&nbsp;לבעלי העניין</span></button>
+    <a class="btn" href="#media">סרטונים<span class="lbl-long">&nbsp;וחומרים נלווים</span></a>
     <button class="btn" id="dlBtn">הורדה</button>
     <button class="btn" id="mailBtn">שליחה<span class="lbl-long">&nbsp;במייל</span></button>
     <button class="btn opt" id="editBtn" hidden>עריכה</button>
@@ -267,7 +305,17 @@ label.l small{font-family:var(--f-b);color:var(--ink3);font-size:12px}
     <nav class="toc" id="toc"></nav>
     <div id="chs"></div>
   </div>
+  <section class="media" id="media">
+    <div class="kicker">חומרים נלווים · לצפייה, להאזנה ולהפצה</div>
+    <h2>אותו מסר בחמש צורות: <b style="font-weight:500;background:linear-gradient(transparent 62%,var(--mark) 62%)">סרטון, פודקאסט, מצגת ואינפוגרפיקה</b></h2>
+    <p class="lead">החומרים שהופקו ב-NotebookLM מתוך המסמכים, וסרטון המצגת לבעלי העניין. בוחרים מהרשימה, והחומר נפתח במסך. כל אחד ניתן להורדה או לשיתוף בקישור.</p>
+    <div class="mgrid">
+      <div><div class="stage" id="stage"></div><div class="access" id="access" hidden></div></div>
+      <div class="plist" id="plist"></div>
+    </div>
+  </section>
 </main>
+<div class="lightbox" id="lightbox"><img src="media/notebooklm-infographic.jpg" alt="אינפוגרפיקה: הסדרת אתרי התחדשות עירונית"></div>
 
 <div class="editbar"><b>מצב עריכה</b><span>לוחצים על כל טקסט מסומן ומשנים. השמירה לענן קורית ביציאה מהשדה.</span><button class="btn sm dark" id="addCh" style="margin-inline-start:auto">פרק חדש</button><button class="btn sm" id="editDone">סיום</button></div>
 
@@ -549,10 +597,41 @@ document.addEventListener('keydown',e=>{
 let tx0=null;$('deck').addEventListener('touchstart',e=>tx0=e.touches[0].clientX,{passive:true});
 $('deck').addEventListener('touchend',e=>{if(tx0==null)return;const dx=e.changedTouches[0].clientX-tx0;if(Math.abs(dx)>50)go(DI+(dx>0?1:-1));tx0=null});
 
+
+/* ---------- companion media ---------- */
+const DRV=id=>`https://drive.google.com/file/d/${id}/preview`, DRVV=id=>`https://drive.google.com/file/d/${id}/view`;
+const TRANSCRIPT='אשדוד מובילה בהתחדשות עירונית, אבל ההצלחה הזו כלאה משפחות שלמות בתוך אתרי בנייה פעילים ורועשים במשך שנים. המשימה הדחופה ביותר המונחת לפתחנו כעת היא לפתור את האתגר הזה: איך מנהלים עיר כשהבנייה מתבצעת על חי? נתחיל בנתק המערכתי. הפיקוח העירוני ומנהלות הרובע מגלים על אתרי בנייה פעילים רק כשהתושבים כבר מתקשרים להתלונן במוקד. נוצר פה שטח מת שמאפשר לקבלנים להשתלט על המרחב הציבורי. הפער השני הוא בשטח עצמו. המרחב הציבורי סופג עומס פתאומי: מדרכות נחסמות, אבק מתפזר, ותושבים נאלצים לעבור במעברים מאולתרים וחשוכים, שמהווים סכנה בטיחותית יומיומית לדיירי הבניין ולעוברי אורח. התשובה לזה היא סטנדרט פיזי מחייב. קודם כל, רצועת הליכה נגישה ורציפה ברוחב של לפחות 1.3 מטר. שנית, חובת קירוי ומעקות קשיחים בכל כניסה פעילה לבניין. ולבסוף, תם עידן פחי האיסכורית: קבלנים יחויבו בהצבת גדר מדברת, גידור קשיח וממותג שמפריד הרמטית את האתר מהרחוב. אבל התקן לא שווה בלי אכיפה. הפתרון מתחיל בסנכרון אוטומטי של תוכניות ההתארגנות בין כל אגפי העירייה. והמנוף הכלכלי שלנו כאן ברור: קבלן לא יקבל טופס אכלוס עד שישלם את כל הקנסות שהוטלו עליו במרחב הציבורי. התחדשות עירונית לא יכולה לבוא על חשבון התושבים שבשטח. רק שילוב של סטנדרט אדריכלי נוקשה יחד עם סנכרון מערכתי יבטיח שהעיר תמשיך להתפתח מבלי לאבד את הסדר הציבורי.';
+const MEDIA=[
+  {k:'סרטון',t:'איך להציל את המרחב הציבורי מאתרי התמ"א',d:'סרטון הסבר של NotebookLM, מתוך מסמכי ליאור ואדריכלית העיר',type:'drive',kind:'video',id:'1sq_a-g3ASeV_jP8Fs_sb9pQmvhycYQ8o',tr:TRANSCRIPT},
+  {k:'סרטון',t:'המצגת לבעלי העניין',d:'74 שניות, 12 שקופיות. נבנה מתוך ההנחיות בדף הזה',type:'video',src:'media/deck-stakeholders.mp4',poster:'media/deck-stakeholders.jpg',dl:'הנחיות-לאתר-מצגת.mp4'},
+  {k:'סרטון',t:'סיור באינפוגרפיקה',d:'האינפוגרפיקה של NotebookLM, אזור אחרי אזור',type:'video',src:'media/notebooklm-infographic.mp4',poster:'media/notebooklm-infographic.jpg',dl:'אינפוגרפיקה-סיור.mp4'},
+  {k:'פודקאסט',t:'הקרב על המדרכה באתרי התחדשות עירונית',d:'שיחת שמע של NotebookLM על המסמכים',type:'drive',kind:'audio',id:'1WJjxv96uxM5gzNeiy8uaiGTGjry54tBE'},
+  {k:'מצגת',t:'מעצבים מחדש את המרחב הציבורי באתרי תמ"א',d:'המצגת של NotebookLM: תוכנית עבודה, סטנדרט והחלטות להנהלה',type:'drive',kind:'doc',id:'1ko1lcOIZIQm1FXqMzZYYRkafcvJrM_zr'},
+  {k:'תמונה',t:'אינפוגרפיקה: אתגרי המרחב הציבורי ומנגנוני בקרה',d:'פערים מול הצעות ייעול, בעמוד אחד',type:'img',src:'media/notebooklm-infographic.jpg',dl:'אינפוגרפיקה-הסדרת-אתרים.jpg'}
+];
+let MI=1; // ברירת המחדל: הסרטון שמתארח באתר, כדי שהצפייה הראשונה תעבוד גם לפני שיתוף קבצי הדרייב
+function drawMedia(){
+  $('plist').innerHTML=MEDIA.map((m,i)=>`<button class="pi ${i===MI?'on':''}" data-i="${i}"><span class="kd">${m.k}</span><b>${esc(m.t)}</b><small>${esc(m.d)}</small></button>`).join('');
+  $('plist').querySelectorAll('.pi').forEach(b=>b.onclick=()=>{MI=+b.dataset.i;drawMedia()});
+  const m=MEDIA[MI];let fr='',acts='';
+  if(m.type==='video'){fr=`<video class="frame" src="${m.src}" poster="${m.poster||''}" controls preload="metadata" playsinline></video>`;acts=`<a class="btn sm" href="${m.src}" download="${m.dl}">הורדה</a>`}
+  else if(m.type==='img'){fr=`<img class="frame" src="${m.src}" alt="${esc(m.t)}" id="mImg">`;acts=`<button class="btn sm" id="mZoom">הגדלה</button><a class="btn sm" href="${m.src}" download="${m.dl}">הורדה</a>`}
+  else{fr=`<iframe class="frame ${m.kind==='doc'?'doc':m.kind==='audio'?'audio':''}" src="${DRV(m.id)}" allow="autoplay; fullscreen" allowfullscreen loading="lazy" title="${esc(m.t)}"></iframe>`;acts=`<a class="btn sm" href="${DRVV(m.id)}" target="_blank" rel="noopener">פתיחה בדרייב</a>`}
+  acts+=`<button class="btn sm" id="mShare">קישור</button>`;
+  $('stage').innerHTML=fr+`<div class="cap"><div><b>${esc(m.t)}</b><small>${m.k} · ${esc(m.d)}</small></div><div class="acts">${acts}</div>${m.tr?`<details class="tr"><summary>מה נאמר בסרטון</summary><p>${esc(m.tr)}</p><p style="font-family:var(--f-b);font-size:12px;color:#8f8f86">תמליל אוטומטי, עם תיקוני הקלדה. <span class="lvl">עובדה מתוך הסרטון</span></p></details>`:''}</div>`;
+  const z=()=>$('lightbox').classList.add('on');
+  if($('mZoom'))$('mZoom').onclick=z;if($('mImg'))$('mImg').onclick=z;
+  $('mShare').onclick=async()=>{const u=m.type==='drive'?DRVV(m.id):new URL(m.src,location.href).href;try{await navigator.clipboard.writeText(u);toast('הקישור הועתק')}catch(e){prompt('הקישור:',u)}};
+  const ac=$('access');ac.hidden=!(m.type==='drive'&&CANKEY);
+  ac.innerHTML='לעורכת בלבד: הקובץ הזה בדרייב פתוח כרגע רק לבעלת החשבון. כדי שבעלי העניין יראו אותו כאן: בדרייב, שיתוף, "כל מי שיש לו את הקישור", צפייה.';
+}
+$('lightbox').onclick=()=>$('lightbox').classList.remove('on');
+
 /* toc highlight */
 addEventListener('scroll',()=>{let cur='';document.querySelectorAll('.ch:not(.hidden)').forEach(s=>{if(s.getBoundingClientRect().top<200)cur=s.id.slice(3)});document.querySelectorAll('.toc>a').forEach(a=>a.classList.toggle('cur',a.dataset.k===cur))},{passive:true});
 
-load().catch(e=>{$('h1').textContent='לא הצלחתי לטעון את ההנחיות';toast(e.message,1)});
+drawMedia();
+load().then(()=>drawMedia()).catch(e=>{$('h1').textContent='לא הצלחתי לטעון את ההנחיות';toast(e.message,1)});
 </script>
 </body>
 </html>
