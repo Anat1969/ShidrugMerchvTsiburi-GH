@@ -209,9 +209,11 @@ table.ct tr.dirty td{background:var(--mark-soft)}
     <button data-v="insp">ביקורת</button>
     <button data-v="out">דואר יוצא</button>
     <button data-v="people">אנשי קשר</button>
+    <button data-v="docs">מסמכים</button>
     <button data-v="settings">הגדרות</button>
   </nav>
   <button class="mode" id="modeChip" title="מצב השליחה">שליחה כבויה</button>
+  <a class="btn sm dark" href="guide.html" title="הנחיות תכנוניות ועיצוביות לאתר: צ'קליסט, הורדה, מייל ומצגת">הנחיות לאתר</a>
   <a class="btn sm" href="auto.html" title="האפיון: האלגוריתם, הפרמטרים והטיוטות">האפיון</a>
 </header>
 
@@ -274,10 +276,20 @@ table.ct tr.dirty td{background:var(--mark-soft)}
 <!-- contacts -->
 <section class="view" id="v-people">
   <div class="kicker">ספר אנשי הקשר</div>
-  <h2 class="h2">תיבות תפקיד: ממלאים פעם אחת</h2>
-  <p class="lead">הודעה לתפקיד בלי כתובת נשמרת בדואר היוצא כ"אין כתובת", ולא הולכת לאיבוד. למנהלת רובע אפשר להוסיף שורה לכל רובע. היזם ומנהל העבודה נלקחים מכרטיס האתר.</p>
+  <h2 class="h2" id="ctH">תיבות תפקיד: ממלאים פעם אחת</h2>
+  <p class="lead">הפרטים נאספו מאתר עיריית אשדוד ב-6.12.2026, מדפים רשמיים ומספר בעלי התפקידים. חלק מהדפים ישנים, ולכן כל שורה מסומנת "לאימות" עד שמאשרים אותה. <b>במצב שליחה חי, הודעה לאיש קשר שלא אומת מוחזקת ולא יוצאת.</b> שורה פעילה מקבלת הודעות מהמנוע, ושורה לא פעילה היא ספר טלפונים בלבד. ברובע אפשר לכתוב כמה רבעים מופרדים בפסיק.</p>
+  <div class="ob-tools" id="ctTools"></div>
   <div style="overflow-x:auto;margin-top:18px"><table class="ct" id="ctT"></table></div>
   <button class="btn" id="ctAdd" style="margin-top:10px">הוספת שורה</button>
+</section>
+
+<!-- docs -->
+<section class="view" id="v-docs">
+  <div class="kicker">מסמכים</div>
+  <h2 class="h2">כל מה שהמערכת כותבת, נערך כאן</h2>
+  <p class="lead">שני מסמכים חיים: <b>ההנחיות התכנוניות והעיצוביות לאתר</b>, שנערכות בדף שלהן במצב עריכה, ו<b>17 תבניות המייל</b> שהמנוע שולח. שינוי בתבנית חל על כל הודעה שתיכתב מעכשיו. שדות בסוגריים מרובעים כפולים מתמלאים מכרטיס האתר, ושדות בסוגריים מסולסלים כפולים מהפרמטרים.</p>
+  <div class="ob-tools"><a class="btn dark" href="guide.html">פתיחת ההנחיות לאתר</a><a class="btn" href="guide.html#deck">המצגת לבעלי העניין</a><span style="font-size:13px;color:var(--ink3)">בדף ההנחיות: "עריכה" בסרגל העליון</span></div>
+  <div class="obgrid"><div class="oblist" id="tpList"></div><div class="mail" id="tpEd"></div></div>
 </section>
 
 <!-- settings -->
@@ -351,7 +363,7 @@ const ROLES={bp:'פיקוח על הבנייה',city:'פיקוח עירוני',ro
 function show(v){
   view=v;document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  if(['board','event','insp','out','people','settings'].includes(v)&&location.hash!=='#'+v&&!location.hash.startsWith('#site='))history.replaceState(null,'','#'+v);
+  if(['board','event','insp','out','people','docs','settings'].includes(v)&&location.hash!=='#'+v&&!location.hash.startsWith('#site='))history.replaceState(null,'','#'+v);
   render();
 }
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));
@@ -361,7 +373,7 @@ function render(){
   const m=S.settings.send_mode, mc=$('modeChip');
   mc.className='mode '+(m==='test'?'test':m==='live'?'live':'');
   mc.textContent=(m==='test'?'שליחה: ניסיון':m==='live'?'שליחה: חי':'שליחה כבויה')+(S.counts.pending?` · ${S.counts.pending} ממתינות`:'');
-  ({board:drawBoard,event:drawEvent,insp:drawInsp,out:drawOut,people:drawPeople,settings:drawSettings}[view]||(()=>{}))();
+  ({board:drawBoard,event:drawEvent,insp:drawInsp,out:drawOut,people:drawPeople,docs:drawDocs,settings:drawSettings}[view]||(()=>{}))();
 }
 $('modeChip').onclick=()=>show('settings');
 
@@ -528,20 +540,44 @@ function drawOut(){
 async function runNow(){try{const r=await rpc('ac_run_now',{p_key:KEY});await load();const s=r.send||{};toast(s.error?`המתזמן רץ. השליחה: ${s.error}`:`המתזמן רץ. נשלחו ${s.sent||0}`,!!s.error)}catch(e){toast(e.message,1)}}
 
 /* ---------- contacts ---------- */
+let CTF='active';
 function drawPeople(){
-  $('ctT').innerHTML=`<thead><tr><th>תפקיד</th><th>שם התיבה</th><th>רובע</th><th>מייל</th><th>טלפון</th><th>פעיל</th><th></th></tr></thead><tbody>`+
-   S.contacts.map(c=>`<tr data-id="${c.id}"><td><select data-k="role">${Object.entries(ROLES).map(([k,t])=>`<option value="${k}" ${c.role===k?'selected':''}>${t}</option>`).join('')}</select></td>
-    <td><input data-k="title" value="${esc(c.title)}"></td><td><input data-k="rova" value="${esc(c.rova||'')}" placeholder="כל הרובעים" style="width:90px"></td>
+  const all=S.contacts, nv=all.filter(c=>!c.verified).length;
+  $('ctH').textContent=`${all.length} אנשי קשר, ${all.filter(c=>c.active).length} פעילים. ${nv?nv+' עוד לאימות':'כולם אומתו'}`;
+  $('ctTools').innerHTML=[['active','פעילים'],['all','הכול'],['nv','לאימות'],['noemail','בלי מייל']].map(([k,t])=>`<button class="chip ${CTF===k?'on':''}" data-f="${k}">${t}</button>`).join('');
+  $('ctTools').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{CTF=b.dataset.f;drawPeople()});
+  const list=all.filter(c=>CTF==='all'||(CTF==='active'&&c.active)||(CTF==='nv'&&!c.verified)||(CTF==='noemail'&&!c.email));
+  $('ctT').innerHTML=`<thead><tr><th>תפקיד</th><th>יחידה</th><th>שם</th><th>רובע</th><th>מייל</th><th>טלפון</th><th>פעיל</th><th>אומת</th><th></th></tr></thead><tbody>`+
+   list.map(c=>`<tr data-id="${c.id}"><td><select data-k="role">${Object.entries(ROLES).map(([k,t])=>`<option value="${k}" ${c.role===k?'selected':''}>${t}</option>`).join('')}</select></td>
+    <td><input data-k="title" value="${esc(c.title)}"><input data-k="sub" value="${esc(c.sub||'')}" style="font-size:12px;color:var(--ink3);margin-top:3px" placeholder="הערה"></td>
+    <td><input data-k="person" value="${esc(c.person||'')}" placeholder="שם"></td>
+    <td><input data-k="rova" value="${esc(c.rova||'')}" placeholder="כל הרובעים" style="width:90px"></td>
     <td><input class="e" data-k="email" type="email" value="${esc(c.email||'')}" placeholder="role@..."></td><td><input class="e" data-k="phone" value="${esc(c.phone||'')}"></td>
     <td><input data-k="active" type="checkbox" ${c.active?'checked':''} style="width:auto"></td>
-    <td style="white-space:nowrap"><button class="btn dark sm" data-save>שמירה</button> <button class="btn sm" data-del title="מחיקה">×</button></td></tr>`).join('')+'</tbody>';
+    <td><input data-k="verified" type="checkbox" ${c.verified?'checked':''} style="width:auto" title="סימון אחרי בדיקה מול האדם או הדף"></td>
+    <td style="white-space:nowrap">${c.src?`<a class="btn sm" href="${esc(c.src.split(' ')[0])}" target="_blank" rel="noopener" title="${esc(c.src)}">מקור</a> `:''}<button class="btn dark sm" data-save>שמירה</button> <button class="btn sm" data-del title="מחיקה">×</button></td></tr>`).join('')+'</tbody>';
   $('ctT').querySelectorAll('input,select').forEach(i=>i.oninput=()=>i.closest('tr').classList.add('dirty'));
   $('ctT').querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{const tr=b.closest('tr'),c={id:tr.dataset.id};
     tr.querySelectorAll('[data-k]').forEach(i=>c[i.dataset.k]=i.type==='checkbox'?i.checked:i.value);
     try{await rpc('ac_contact_save',{p_key:KEY,c});tr.classList.remove('dirty');await load();toast('נשמר')}catch(e){toast(e.message,1)}});
   $('ctT').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('למחוק את השורה?'))return;try{await rpc('ac_contact_delete',{p_key:KEY,p_id:+b.closest('tr').dataset.id});await load()}catch(e){toast(e.message,1)}});
 }
-$('ctAdd').onclick=async()=>{try{await rpc('ac_contact_save',{p_key:KEY,c:{role:'rova',title:'מנהלת הרובע',rova:''}});await load()}catch(e){toast(e.message,1)}};
+
+/* ---------- docs: email templates ---------- */
+let TPL=null, tpSel='m1';
+async function drawDocs(){
+  if(!TPL){try{TPL=await rpc('ac_templates_get',{p_key:KEY})}catch(e){toast(e.message,1);return}}
+  $('tpList').innerHTML=TPL.map(t=>`<div class="obi ${t.id===tpSel?'on':''}" data-t="${t.id}"><span class="st sent" style="background:var(--ink3)"></span><span><b style="font-family:var(--f-h);font-weight:500">${t.n}. ${esc(t.title)}</b></span><span class="w">אל: ${t.roles.map(r=>ROLES[r]||({dev:'יזם',fore:'מנהל עבודה',res:'פונה'}[r]||r)).join(', ')}</span></div>`).join('');
+  $('tpList').querySelectorAll('.obi').forEach(d=>d.onclick=()=>{tpSel=d.dataset.t;drawDocs()});
+  const t=TPL.find(x=>x.id===tpSel)||TPL[0];
+  $('tpEd').innerHTML=`<div class="mh"><span>תבנית</span><input id="tpTitle" value="${esc(t.title)}" style="border:0;background:var(--wash);padding:6px 8px;border-radius:2px;font-family:var(--f-h)"><span>נושא</span><input id="tpSubj" value="${esc(t.subj)}" style="border:0;background:var(--wash);padding:6px 8px;border-radius:2px"></div>
+    <div style="padding:12px 16px"><textarea id="tpBody" style="width:100%;min-height:46vh;border:0;background:var(--wash);padding:10px 12px;border-radius:2px;line-height:1.65;font-size:15px;resize:vertical">${esc(t.body)}</textarea></div>
+    <div class="mf"><button class="btn dark sm" id="tpSave">שמירת התבנית</button><button class="btn sm" id="tpUndo">ביטול שינויים</button><span>החתימה וקישור כרטיס האתר נוספים אוטומטית בסוף כל הודעה.</span></div>`;
+  $('tpSave').onclick=async()=>{const nt={id:t.id,title:$('tpTitle').value.trim(),subj:$('tpSubj').value.trim(),body:$('tpBody').value};
+    try{await rpc('ac_template_save',{p_key:KEY,t:nt});Object.assign(t,nt);toast('התבנית נשמרה. ההודעות הבאות ייכתבו לפיה');drawDocs()}catch(e){toast(e.message,1)}};
+  $('tpUndo').onclick=()=>drawDocs();
+}
+$('ctAdd').onclick=async()=>{try{await rpc('ac_contact_save',{p_key:KEY,c:{role:'rova',title:'מנהלת הרובע',rova:'',verified:true}});CTF='all';await load()}catch(e){toast(e.message,1)}};
 
 /* ---------- settings ---------- */
 const PRM=[['notify','יעד יידוע אחרי טופס 2','דקות'],['radius','רדיוס ממוסד חינוך','מ\''],['seg','סף מקטע עומס','אתרים'],['fence','חלון הגידור','ימים'],['fix','זמן לתיקון ממצא','שעות'],['comp','זמן מענה לפנייה','שעות']];
@@ -574,6 +610,7 @@ async function fixMode(tok){
     if(!d){v.innerHTML='<div class="gate"><h2 class="h2">הקישור לא תקין</h2></div>';return}
     v.innerHTML=`<div class="gate" style="margin-top:4vh;max-width:680px"><div class="kicker">שעון האתר · למנהל העבודה</div><h2 class="h2">${esc(d.address)}</h2>
      <p class="lead">${d.findings.length?`${d.findings.length} ממצאים פתוחים. אחרי שמתקנים, כותבים בשורה מה נעשה ולוחצים "תוקן".`:'אין ממצאים פתוחים. תודה.'}</p>
+     <a class="btn" href="guide.html?fix=${encodeURIComponent(tok)}" style="margin-top:12px">הצ'קליסט של האתר: ההנחיות התכנוניות והעיצוביות</a>
      <div style="margin-top:16px">${d.findings.map(f=>`<div class="cond fail" style="grid-template-columns:1fr"><span><b style="font-family:var(--f-h);font-weight:500">${esc(f.condition)}</b>${f.note?'<br>'+esc(f.note):''}<br><small style="color:var(--ink3)">עד ${ft(f.due_at)}</small></span><textarea rows="2" id="fx${f.id}" placeholder="מה תוקן" style="display:block"></textarea><button class="btn dark" data-fx="${f.id}" style="justify-self:start">תוקן</button></div>`).join('')}</div></div>`;
     v.querySelectorAll('[data-fx]').forEach(b=>b.onclick=async()=>{const n=$('fx'+b.dataset.fx).value.trim();if(!n){toast('כותבים מה תוקן',1);return}
       try{await rpc('ac_fix',{p_token:tok,p_finding:+b.dataset.fx,p_note:n});toast('נרשם. הפיקוח יראה את זה בכרטיס האתר');fixMode(tok)}catch(e){toast(e.message,1)}});
@@ -588,7 +625,7 @@ async function boot(){
   $('tabs').style.display='';
   const h=location.hash.slice(1);
   if(h.startsWith('site=')){show('board');openSite(decodeURIComponent(h.slice(5)))}
-  else show(['board','event','insp','out','people','settings'].includes(h)?h:'board');
+  else show(['board','event','insp','out','people','docs','settings'].includes(h)?h:'board');
   setInterval(()=>{if(!document.hidden&&!$('drawer').classList.contains('on'))load().catch(()=>{})},60000);
 }
 $('gateBtn').onclick=()=>{KEY=$('gateKey').value.trim();localStorage.setItem(LSK,KEY);boot()};

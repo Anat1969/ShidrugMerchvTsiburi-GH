@@ -54,6 +54,10 @@ body.lens .nav a.lens-only{display:inline-block}
 .btn.lensbtn[aria-pressed="true"]{background:var(--mark);color:var(--ink)}
 .autobtn{background:var(--act);color:#fff;text-decoration:none;display:inline-flex;align-items:center}
 .autobtn:hover{background:#000}
+.guidebtn{background:var(--mark);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.guidebtn:hover{background:#efd75a}
+.lbl-xl{display:none}
+@media (min-width:1760px){.lbl-xl{display:inline}}
 .btn .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mark);margin-inline-end:6px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 
 /* ---------- screens ---------- */
@@ -305,6 +309,7 @@ body.short .screen.long{display:none!important}
   <div class="ctrl">
     <button class="btn lensbtn" id="lensBtn" aria-pressed="false" title="מציג את הערות אדריכלית העיר במקום שבו הן נוגעות"><span class="dot"></span><span class="lbl-long">עדשת </span>אדריכלית העיר</button>
     <button class="btn" id="shortBtn" aria-pressed="false" title="משאיר רק את הכריכה, עדשת הרחוב וההחלטות">3 דקות</button>
+    <a class="btn guidebtn" href="guide.html" title="הנחיות תכנוניות ועיצוביות לאתר: צ'קליסט, הורדה, שליחה במייל ומצגת לבעלי העניין">הנחיות<span class="lbl-xl">&nbsp;תכנוניות ועיצוביות</span>&nbsp;לאתר</a>
     <a class="btn autobtn" href="auto.html" title="מערכת הסנכרון האוטומטית: אלגוריתם, אנשי קשר וטיוטות מייל">מערכת<span class="lbl-long">&nbsp;אוטומטית</span></a>
     <button class="btn" id="presentBtn" aria-pressed="false" title="מסך מלא, מסך אחד בכל פעם, מעבר בחצים">הצגה</button>
   </div>
