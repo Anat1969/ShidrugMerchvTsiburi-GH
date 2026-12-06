@@ -1,0 +1,992 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שעון האתר: מערכת הסנכרון האוטומטית</title>
+<meta name="description" content="מערכת אוטומטית שמסנכרנת בין אגפי עיריית אשדוד לאורך חיי אתר התחדשות עירונית: עשרה אירועים, שלושה עשר אנשי קשר, טיוטות מייל ופרמטרים.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600&family=IBM+Plex+Sans+Hebrew:wght@300;400;500;600&family=Chivo:wght@300;400;600&family=Frank+Ruhl+Libre:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#2E2E2B; --ink2:#55554f; --ink3:#8a8a82; --line:#e4e4de; --wash:#f5f5f1; --paper:#ffffff;
+  --act:#33332f;
+  --bad:#b5473a; --bad-soft:#f6e3df;
+  --good:#3f7d5a; --good-soft:#e2efe6;
+  --mark:#f6e27a; --mark-soft:#fdf6cf;
+  --lens:#8a6d00;
+  --f-h:'IBM Plex Sans Hebrew',system-ui,sans-serif;
+  --f-b:'Assistant',system-ui,sans-serif;
+  --f-n:'Chivo',system-ui,sans-serif;
+  --f-q:'Frank Ruhl Libre',serif;
+  --bar:56px;
+  --gut:clamp(16px,3vw,48px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-b);font-weight:300;font-size:clamp(15px,1.02vw,18px);line-height:1.55}
+h1,h2,h3,h4{font-family:var(--f-h);font-weight:300;margin:0;line-height:1.15}
+b,strong{font-weight:600}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit}
+.num{font-family:var(--f-n);font-weight:400}
+mark{background:linear-gradient(transparent 55%,var(--mark) 55%);color:inherit;padding:0 2px}
+
+/* bar */
+.bar{position:fixed;inset:0 0 auto 0;height:var(--bar);z-index:50;display:flex;align-items:center;gap:16px;padding:0 var(--gut);background:rgba(255,255,255,.94);backdrop-filter:blur(8px);box-shadow:0 1px 0 var(--line)}
+.logo{flex-shrink:0;display:flex}
+.logo img{height:34px;width:auto;mix-blend-mode:multiply}
+.home{font-family:var(--f-h);font-weight:500;font-size:15px;color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.home small{display:block;font-weight:300;font-size:11px;color:var(--ink3)}
+.nav{display:flex;gap:2px;margin-inline-start:auto;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{font-family:var(--f-h);font-size:13px;color:var(--ink2);text-decoration:none;padding:7px 10px;border-radius:2px;white-space:nowrap;transition:background .2s}
+.nav a .n{font-family:var(--f-n);color:var(--ink3);margin-inline-end:4px}
+.nav a:hover{background:var(--wash)}
+.nav a.on{background:var(--act);color:#fff}
+.nav a.on .n{color:#cfcfc8}
+.btn{border:0;background:var(--wash);padding:8px 12px;border-radius:2px;cursor:pointer;font-family:var(--f-h);font-size:13px;box-shadow:0 1px 2px rgba(0,0,0,.08);transition:background .2s,box-shadow .2s;white-space:nowrap;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#ecece6;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.btn[aria-pressed="true"]{background:var(--act);color:#fff}
+.btn.dark{background:var(--act);color:#fff}
+.btn.dark:hover{background:#000}
+.btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6}
+
+/* sections */
+.screen{min-height:100vh;padding:calc(var(--bar) + 28px) var(--gut) 64px;position:relative;display:flex;flex-direction:column}
+.screen + .screen{box-shadow:0 -1px 0 var(--line)}
+.kicker{font-family:var(--f-h);font-size:13px;letter-spacing:.02em;color:var(--ink3);margin-bottom:10px}
+.kicker .num{color:var(--ink2)}
+.h2{font-size:clamp(28px,3vw,50px);max-width:24ch}
+.lead{font-size:clamp(16px,1.2vw,20px);color:var(--ink2);max-width:62ch;margin:14px 0 0}
+.src{font-size:12px;color:var(--ink3);margin-top:auto;padding-top:20px}
+.lvl{display:inline-block;font-family:var(--f-h);font-size:11px;font-weight:400;padding:1px 6px;border-radius:2px;margin-inline-start:6px;vertical-align:2px;background:var(--wash);color:var(--ink2);white-space:nowrap}
+.lvl.f{background:#eef0f3}
+.lvl.e{background:var(--mark-soft)}
+.lvl.h{background:#f1e9f6}
+.lvl.p{background:var(--good-soft)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.618fr 1fr;gap:var(--gut);align-items:end}
+.hero h1{font-size:clamp(34px,4.6vw,78px);max-width:15ch}
+.facts{display:flex;flex-direction:column;gap:14px}
+.fact{border-top:2px solid var(--ink);padding-top:8px}
+.fact .num{font-size:clamp(30px,3vw,52px);font-weight:300;line-height:1}
+.fact div{font-size:14px;color:var(--ink2)}
+.reframe{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:clamp(24px,5vh,52px)}
+.rf{background:var(--wash);padding:14px 14px 12px;border-radius:2px;display:flex;flex-direction:column;gap:6px}
+.rf .ix{font-family:var(--f-n);font-size:12px;color:var(--ink3)}
+.rf h3{font-size:clamp(16px,1.2vw,20px);font-weight:400}
+.rf p{margin:0;font-size:.9em;color:var(--ink2)}
+.rf.pick{background:var(--act);color:#fff}
+.rf.pick p,.rf.pick .ix{color:#d6d6cf}
+.rf.pick .tag{align-self:flex-start;background:var(--mark);color:var(--ink);font-family:var(--f-h);font-size:11px;padding:1px 6px;border-radius:2px}
+.sources{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;font-size:12px;color:var(--ink3);align-items:center}
+.sources a{color:var(--ink2);background:var(--wash);padding:3px 8px;border-radius:2px;text-decoration:none}
+.sources a:hover{background:#ecece6}
+
+/* algorithm */
+.algo{display:grid;grid-template-columns:1.618fr 1fr;gap:var(--gut);margin-top:18px;align-items:start}
+.tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.tools .lbl{font-family:var(--f-h);font-size:12px;color:var(--ink3);margin-inline-end:4px}
+.sw{border:0;background:var(--wash);padding:6px 10px;border-radius:2px;cursor:pointer;font-family:var(--f-h);font-size:12px;display:inline-flex;align-items:center;gap:6px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.sw i{width:26px;height:14px;border-radius:7px;background:#d6d6cf;position:relative;transition:background .2s}
+.sw i::after{content:"";position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#fff;transition:right .2s}
+.sw[aria-pressed="true"] i{background:var(--good)}
+.sw[aria-pressed="true"] i::after{right:14px}
+.matwrap{background:var(--wash);border-radius:2px;padding:12px;overflow-x:auto}
+table.mat{border-collapse:separate;border-spacing:0;width:100%;min-width:760px}
+table.mat th,table.mat td{padding:0;text-align:center}
+table.mat thead th{vertical-align:bottom;padding:0 2px 8px}
+.evh{border:0;background:#fff;width:100%;min-height:74px;border-radius:2px;cursor:pointer;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 1px 2px rgba(0,0,0,.07);transition:background .2s,transform .2s}
+.evh:hover{transform:translateY(-2px)}
+.evh .num{font-size:20px;line-height:1;font-weight:300}
+.evh .t{font-family:var(--f-h);font-size:12px;line-height:1.2}
+.evh .ph{font-size:10px;color:var(--ink3)}
+.evh.on{background:var(--act);color:#fff}
+.evh.on .ph{color:#cfcfc8}
+.evh.off{opacity:.35;background:repeating-linear-gradient(-45deg,#fff 0 6px,#f0f0ea 6px 12px)}
+.evh.fire{animation:fire 1s ease}
+@keyframes fire{0%{background:var(--mark)}100%{}}
+.rowh{border:0;background:transparent;text-align:start;cursor:pointer;padding:4px 8px;border-radius:2px;width:100%;font-family:var(--f-h);font-size:13px;white-space:nowrap;display:block}
+.rowh small{display:none;font-family:var(--f-b);font-size:11px;color:var(--ink3)}
+.rowh:hover{background:#ecece6}
+.rowh.on{background:var(--act);color:#fff}
+.rowh.on small{color:#cfcfc8}
+table.mat tbody th{position:sticky;right:0;background:var(--wash);z-index:1;width:150px;padding-inline-end:6px}
+table.mat tbody tr.grp th{padding-top:10px;font-family:var(--f-h);font-size:11px;color:var(--ink3);text-align:start;font-weight:400}
+table.mat td{height:30px;border-top:1px solid #e9e9e3}
+table.mat td.colon{background:rgba(51,51,47,.06)}
+table.mat tr.rowon td{background:rgba(246,226,122,.22)}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;cursor:pointer;transition:transform .2s}
+.dot:hover{transform:scale(1.35)}
+.dot.i{background:var(--ink)}
+.dot.r{background:var(--good)}
+.dot.a{background:#fff;box-shadow:inset 0 0 0 4px var(--bad)}
+td.dim .dot{opacity:.25}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--ink2);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .dot{width:12px;height:12px;cursor:default}
+
+.algo>*,.mgrid>*,.split>*,.hero>*{min-width:0}
+/* panel */
+.panel{position:sticky;top:calc(var(--bar) + 16px);max-height:calc(100vh - var(--bar) - 32px);overflow:auto;display:flex;flex-direction:column;gap:12px;padding-inline-end:4px}
+.pk{display:flex;align-items:baseline;gap:12px;border-top:2px solid var(--ink);padding-top:10px}
+.pk .num{font-size:40px;font-weight:300;line-height:1}
+.pk span:last-child{font-size:12px;color:var(--ink3)}
+.panel h3{font-size:clamp(22px,1.8vw,30px)}
+.panel .why{margin:0;color:var(--ink2);font-size:.95em}
+.io{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{background:var(--wash);border-radius:2px;padding:10px 12px}
+.box h4{font-size:12px;font-weight:500;color:var(--ink3);margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.box h4 svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8}
+.box ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;font-size:.9em}
+.box ul li::before{content:"·";color:var(--ink3);margin-inline-end:6px}
+.box p{margin:0;font-size:.92em}
+.box.in{background:#eef0f3}
+.box.out{background:var(--good-soft)}
+.box.rule{background:#fff;box-shadow:inset 0 0 0 1px var(--line);grid-column:1/-1}
+.box.rule code{font-family:var(--f-n);font-size:.86em;background:var(--wash);padding:1px 5px;border-radius:2px}
+.box.clock{background:var(--bad-soft);grid-column:1/-1}
+.box.human{background:var(--mark-soft);grid-column:1/-1}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{border:0;font-family:var(--f-h);font-size:12px;padding:3px 8px;border-radius:2px;cursor:pointer;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.chip.i{box-shadow:inset 0 -2px 0 var(--ink)}
+.chip.r{box-shadow:inset 0 -2px 0 var(--good)}
+.chip.a{box-shadow:inset 0 -2px 0 var(--bad)}
+.mails{display:flex;flex-direction:column;gap:6px}
+.mailbtn{border:0;text-align:start;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08);padding:8px 10px;border-radius:2px;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;font-size:.9em}
+.mailbtn:hover{background:var(--wash)}
+.mailbtn svg{width:16px;height:16px;stroke:var(--ink2);fill:none;stroke-width:1.5}
+.mailbtn b{font-family:var(--f-h);font-weight:500}
+
+/* outbox */
+.sim{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.day{font-family:var(--f-n);font-size:13px;color:var(--ink3);margin-inline-start:6px}
+.day b{font-size:26px;font-weight:300;color:var(--ink);font-family:var(--f-n)}
+.outbox{margin:0 0 12px;max-height:118px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);border-radius:2px;overflow:auto;font-size:13px}
+.outbox .empty{padding:14px;color:var(--ink3)}
+.ob{display:grid;grid-template-columns:62px 150px 1fr;gap:10px;padding:7px 12px;border-bottom:1px solid var(--line);align-items:baseline;animation:slide .4s ease}
+@keyframes slide{from{background:var(--mark-soft)}to{background:#fff}}
+.ob .d{font-family:var(--f-n);color:var(--ink3)}
+.ob .w{font-family:var(--f-h);font-weight:500}
+.ob .s{color:var(--ink2);cursor:pointer}
+.ob .s:hover{text-decoration:underline}
+.ob.blk .s{color:var(--bad)}
+.ob.ok .s{color:var(--good)}
+
+/* params */
+.params{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:22px}
+.pm{background:var(--wash);border-radius:2px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.pm .k{font-family:var(--f-h);font-size:13px;color:var(--ink2)}
+.pm .v{display:flex;align-items:baseline;gap:6px}
+.pm .v .num{font-size:30px;font-weight:300;line-height:1}
+.pm .v small{color:var(--ink3);font-size:13px}
+.pm input[type=range]{width:100%;accent-color:var(--act)}
+.pm p{margin:0;font-size:12px;color:var(--ink3)}
+.pm.fixed input{display:none}
+
+/* contacts */
+.ctable{width:100%;border-collapse:collapse;margin-top:20px;font-size:14px}
+.ctable th,.ctable td{text-align:start;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.ctable th{font-family:var(--f-h);font-weight:500;color:var(--ink3);font-size:12px;position:sticky;top:var(--bar);background:#fff}
+.ctable td:first-child{font-family:var(--f-h);font-weight:500;white-space:nowrap}
+.ctable td.addr{font-family:var(--f-n);font-size:12px;color:var(--ink2);direction:ltr;text-align:right;white-space:nowrap}
+.ctable tr:hover td{background:var(--wash)}
+.ctable .cnt{font-family:var(--f-n)}
+
+/* mail drafts */
+.mgrid{display:grid;grid-template-columns:1fr 1.618fr;gap:var(--gut);margin-top:20px;align-items:start}
+.mlist{display:flex;flex-direction:column;gap:4px}
+.mlist button{border:0;background:transparent;text-align:start;padding:8px 10px;border-radius:2px;cursor:pointer;display:grid;grid-template-columns:32px 1fr;gap:4px;align-items:baseline}
+.mlist button:hover{background:var(--wash)}
+.mlist button.on{background:var(--act);color:#fff}
+.mlist button.on .num,.mlist button.on small{color:#cfcfc8}
+.mlist .num{color:var(--ink3);font-size:12px}
+.mlist small{display:block;color:var(--ink3);font-size:11px}
+.mail{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1),0 8px 30px rgba(0,0,0,.05);border-radius:2px;position:sticky;top:calc(var(--bar) + 16px)}
+.mail .mh{padding:14px 18px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:56px 1fr;gap:4px 10px;font-size:14px}
+.mail .mh span{color:var(--ink3);font-family:var(--f-h);font-size:12px}
+.mail .mh .subj{font-family:var(--f-h);font-weight:500;font-size:16px}
+.mail .mb{padding:16px 18px;white-space:pre-wrap;line-height:1.65;font-size:15px}
+.mail .mf{padding:10px 18px 14px;display:flex;gap:8px;align-items:center;border-top:1px solid var(--line)}
+.mail .mf .note{font-size:12px;color:var(--ink3);margin-inline-start:auto}
+.var{background:var(--mark-soft);border-radius:2px;padding:0 3px;font-family:var(--f-h);font-size:.92em;color:var(--lens)}
+.pv{background:var(--good-soft);border-radius:2px;padding:0 3px;font-family:var(--f-n);color:var(--good)}
+
+/* architecture */
+.arch{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:24px;position:relative}
+.col{padding:0 14px;position:relative}
+.col + .col::before{content:"";position:absolute;top:4px;right:-6px;width:10px;height:10px;border-top:2px solid var(--ink);border-left:2px solid var(--ink);transform:rotate(-45deg);background:#fff}
+.col h3{font-size:clamp(18px,1.4vw,24px);border-top:2px solid var(--ink);padding-top:10px}
+.col .ph{font-size:12px;color:var(--ink3);margin:2px 0 10px}
+.col ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.col li{background:var(--wash);border-radius:2px;padding:8px 10px;font-size:.9em}
+.col li small{display:block;color:var(--ink3);font-size:11px}
+.col.core li{background:var(--act);color:#fff}
+.col.core li small{color:#cfcfc8}
+.split{display:grid;grid-template-columns:1fr 1.618fr;gap:var(--gut);margin-top:clamp(28px,6vh,60px)}
+.auto{display:flex;flex-direction:column;gap:8px}
+.ar{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:9px 12px;border-radius:2px;background:var(--good-soft);font-size:.92em}
+.ar.h{background:var(--mark-soft)}
+.ar .st{font-family:var(--f-h);font-size:11px;color:var(--ink2)}
+.models{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mdl{background:var(--wash);border-radius:2px;padding:10px 12px}
+.mdl h4{font-size:15px;font-weight:500;display:flex;justify-content:space-between;align-items:baseline}
+.mdl h4 small{font-family:var(--f-n);font-weight:300;font-size:11px;color:var(--ink3)}
+.mdl p{margin:4px 0 0;font-size:12px;color:var(--ink2);font-family:var(--f-n);direction:ltr;text-align:right;line-height:1.6}
+.mdl .d{font-family:var(--f-b);direction:rtl;color:var(--ink3);font-size:12px;margin-top:4px}
+
+/* rollout */
+.roll{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px}
+.rl{background:var(--wash);border-radius:2px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.rl .ix{font-family:var(--f-n);font-size:12px;color:var(--ink3)}
+.rl h3{font-size:clamp(17px,1.3vw,22px);font-weight:400}
+.rl p{margin:0;font-size:.9em;color:var(--ink2)}
+.rl .w{margin-top:auto;font-size:12px;color:var(--ink3)}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-top:22px}
+.kpi{border-top:2px solid var(--ink);padding-top:8px}
+.kpi .num{font-size:clamp(22px,2vw,36px);font-weight:300;line-height:1.05}
+.kpi div{font-size:13px;color:var(--ink2)}
+.museum{margin-top:22px;font-family:var(--f-q);font-size:clamp(17px,1.3vw,22px);max-width:60ch;border-inline-start:2px solid var(--ink);padding-inline-start:16px}
+.museum span{display:block;font-family:var(--f-b);font-size:12px;color:var(--ink3);margin-top:6px}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--act);color:#fff;padding:9px 16px;border-radius:2px;font-family:var(--f-h);font-size:13px;transition:transform .3s;z-index:90}
+.toast.on{transform:translateX(-50%) translateY(0)}
+
+@media (max-width:1100px){
+  .reframe{grid-template-columns:1fr 1fr}
+  .kpis{grid-template-columns:repeat(3,1fr)}
+  .roll{grid-template-columns:1fr 1fr}
+  .models{grid-template-columns:1fr 1fr}
+}
+@media (max-width:900px){
+  .algo,.mgrid,.split,.hero{grid-template-columns:1fr}
+  .panel,.mail{position:static;max-height:none}
+  .arch{grid-template-columns:1fr 1fr;row-gap:24px}
+  .col + .col::before{display:none}
+}
+@media (max-width:820px){
+  .nav{display:none}
+  .home small{display:none}
+  .logo img{height:26px}
+  .bar{gap:10px}
+  .home{font-size:13px}
+  .btn{padding:7px 9px;font-size:12px}
+  .screen{min-height:auto}
+  .ctable .hide-m{display:none}
+}
+@media (max-width:560px){
+  .reframe,.roll,.models,.arch{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .io{grid-template-columns:1fr}
+  .ob{grid-template-columns:52px 1fr}
+  .ob .s{grid-column:1/-1}
+}
+@media print{.bar{display:none}.screen{min-height:auto;page-break-after:always;padding-top:24px}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a class="logo" href="index.html" title="חזרה למצגת"><img src="img/logo-ashdod.png" alt="עיריית אשדוד"></a>
+  <a class="home" href="index.html">שיפור המרחב הציבורי באתרי בנייה<small>שעון האתר · מערכת הסנכרון האוטומטית</small></a>
+  <nav class="nav" id="nav">
+    <a href="#a1"><span class="n">1</span>למה</a>
+    <a href="#a2"><span class="n">2</span>האלגוריתם</a>
+    <a href="#a3"><span class="n">3</span>פרמטרים</a>
+    <a href="#a4"><span class="n">4</span>אנשי קשר</a>
+    <a href="#a5"><span class="n">5</span>טיוטות</a>
+    <a href="#a6"><span class="n">6</span>מנוע</a>
+    <a href="#a7"><span class="n">7</span>הפעלה</a>
+  </nav>
+  <a class="btn" href="index.html#s4" title="חזרה למסך הסנכרון במצגת"><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg>למצגת</a>
+</header>
+
+<main>
+
+<!-- ========== 1. WHY ========== -->
+<section class="screen" id="a1">
+  <div class="hero">
+    <div>
+      <div class="kicker">מערכת אוטומציה וסנכרון · נגזרת מהמסמך ומהביקורת</div>
+      <h1>אתר נרשם פעם אחת, וכל העירייה יודעת בזמן</h1>
+      <p class="lead">היום המידע נעצר בפיקוח על הבנייה, והשאר <b>לומדים על האתר מתלונה</b>.
+      שעון האתר הופך כל צעד בחיי האתר, מההיתר ועד טופס 4, ל<b>אירוע</b> שמפעיל הודעה, משימה או חסימה, אצל מי שצריך, ברגע הנכון.</p>
+    </div>
+    <div class="facts">
+      <div class="fact"><span class="num">10</span><div>אירועים בחיי האתר, כל אחד עם קלט, כלל ופלט</div></div>
+      <div class="fact"><span class="num">13</span><div>אנשי קשר: 9 בעירייה, 3 מצד היזם והציבור, ומקור אחד</div></div>
+      <div class="fact"><span class="num">0</span><div>העברות מידע ידניות בין אגפים, אחרי ההקמה</div></div>
+    </div>
+  </div>
+
+  <div class="reframe">
+    <div class="rf"><span class="ix">ניסוח 1</span><h3>איך לשתף את תוכנית ההתארגנות</h3><p>הניסוח של המסמך. פותר את פער 1, אבל עוצר ברגע אחד בזמן.</p></div>
+    <div class="rf"><span class="ix">ניסוח 2</span><h3>איך לתת לפיקוח עיניים בשטח</h3><p>הניסוח של הביקורת. ממוקד אכיפה, ומשאיר את הרובע, החינוך והמוקד בחוץ.</p></div>
+    <div class="rf"><span class="ix">ניסוח 3</span><h3>איך להפסיק ללמוד על אתר מתלונה</h3><p>ממוקד במוקד 106. מודד הצלחה, אבל לא מתכנן את הרצף.</p></div>
+    <div class="rf pick"><span class="tag">הניסוח שנבחר</span><span class="ix">ניסוח 4</span><h3>לכל אתר יש שעון, וכל תקתוק מגיע למי שפוגש אותו</h3><p>האתר הוא אירוע בזמן ובמקום. המערכת לא משתפת מסמך, היא <b>מנהלת לוח זמנים</b> של ידיעה, פעולה וחסימה.</p></div>
+  </div>
+
+  <div class="sources">מקורות:
+    <a href="index.html">המסמך של מנהלת התחדשות עירונית, 24 עמ'</a>
+    <a href="https://drive.google.com/file/d/1ko1lcOIZIQm1FXqMzZYYRkafcvJrM_zr/view" target="_blank" rel="noopener">הסדרת המרחב הציבורי: ביקורת אדריכלית העיר</a>
+    <a href="https://drive.google.com/file/d/1bnrnE08HOtqAfQLI84_pPaNj6aOkLwLo/view" target="_blank" rel="noopener">אינפוגרפיקה: מנגנוני בקרה</a>
+    <a href="https://drive.google.com/file/d/1sq_a-g3ASeV_jP8Fs_sb9pQmvhycYQ8o/view" target="_blank" rel="noopener">סרטון: איך להציל את המרחב הציבורי</a>
+  </div>
+  <p class="src">נקודת המינוף: <b>אישור טופס 2</b>. זה הרגע היחיד שבו כל המידע קיים במקום אחד, והוא עוד לא עבר הלאה. <span class="lvl e">הערכה</span></p>
+</section>
+
+<!-- ========== 2. ALGORITHM ========== -->
+<section class="screen" id="a2">
+  <div class="kicker"><span class="num">2</span> · האלגוריתם</div>
+  <h2 class="h2" style="max-width:none">עשרה אירועים: מה נכנס, מה הכלל, מה יוצא</h2>
+  <div class="algo">
+    <div>
+      <div class="tools" id="scen"><span class="lbl">תרחיש לאתר:</span></div>
+      <div class="sim" style="margin:0 0 8px">
+        <button class="btn dark" id="playBtn"><svg viewBox="0 0 16 16"><path d="M4 3l9 5-9 5z"/></svg>הרצה: מההיתר עד טופס 4</button>
+        <button class="btn" id="stepBtn">צעד</button>
+        <button class="btn" id="resetBtn">איפוס</button>
+        <span class="day">יום <b id="dayN">0</b> בחיי האתר</span>
+      </div>
+      <div class="outbox" id="outbox"><div class="empty">תיבת הדואר היוצא של המערכת. לוחצים "הרצה", והמיילים נשלחים לפי סדר האירועים.</div></div>
+      <div class="matwrap"><table class="mat" id="mat"></table></div>
+      <div class="legend">
+        <span><i class="dot i"></i>מוסר קלט</span>
+        <span><i class="dot r"></i>מקבל אוטומטית</span>
+        <span><i class="dot a"></i>נדרש לפעול, עם שעון</span>
+        <span>עמודה מקווקוות: האירוע לא קורה בתרחיש הזה</span>
+      </div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+  <p class="src">אתר הדוגמה בהרצה הוא דמיוני. התאריכים מחושבים מהפרמטרים בסעיף 3. ירוק: הצעת המסמך, צהוב: תוספת אדריכלית העיר.</p>
+</section>
+
+<!-- ========== 3. PARAMETERS ========== -->
+<section class="screen" id="a3" style="min-height:auto">
+  <div class="kicker"><span class="num">3</span> · פרמטרים</div>
+  <h2 class="h2">שבעה מספרים מכוונים את כל המערכת</h2>
+  <p class="lead">הפרמטר הוא הכפתור, התוכן שלו הוא ההחלטה. משנים כאן, והכללים, השעונים וטיוטות המייל מתעדכנים מיד.
+  כל פרמטר מסומן: <span class="lvl f">עובדה</span> מהמסמך, או <span class="lvl h">הנחה</span> שצריך לכייל בפיילוט.</p>
+  <div class="params" id="params"></div>
+  <div class="sim" style="margin-top:16px"><button class="btn" id="paramReset">חזרה לברירת המחדל</button><span class="day">הערכים נשמרים בדפדפן הזה בלבד.</span></div>
+</section>
+
+<!-- ========== 4. CONTACTS ========== -->
+<section class="screen" id="a4">
+  <div class="kicker"><span class="num">4</span> · ספר אנשי הקשר</div>
+  <h2 class="h2">כל תפקיד מקבל רק את מה שהוא צריך, ורק מתי שהוא צריך</h2>
+  <p class="lead">התיבות הן <b>תיבות תפקיד</b> ולא אנשים, כדי שהמערכת לא תישבר כשמישהו מתחלף. הכתובות הן מקום שמור: ממלאים פעם אחת בהקמה.</p>
+  <div style="overflow-x:auto"><table class="ctable" id="ctable"></table></div>
+  <p class="src">אנשי הקשר מצד היזם (מנהל עבודה ונציג פניות ציבור, זמינים 24/7) הם חובה שכבר קיימת בדרישת השילוט. <span class="lvl f">עובדה</span> מתוך "ניהול חזית האתר", ביקורת אדריכלית העיר.</p>
+</section>
+
+<!-- ========== 5. DRAFTS ========== -->
+<section class="screen" id="a5">
+  <div class="kicker"><span class="num">5</span> · טיוטות המיילים</div>
+  <h2 class="h2">שבע עשרה הודעות, כתובות מראש, מוכנות להעתקה</h2>
+  <p class="lead">בצהוב: <span class="var">שדה</span> שהמערכת ממלאת מכרטיס האתר. בירוק: <span class="pv">ערך</span> שמגיע מהפרמטרים. כל הודעה נשלחת מתיבה אחת, ונרשמת ביומן האתר.</p>
+  <div class="mgrid">
+    <div class="mlist" id="mlist"></div>
+    <div class="mail" id="mail"></div>
+  </div>
+</section>
+
+<!-- ========== 6. ENGINE ========== -->
+<section class="screen" id="a6">
+  <div class="kicker"><span class="num">6</span> · המנוע</div>
+  <h2 class="h2">ארבע שכבות: מקור, מנוע, ערוצים, משוב</h2>
+  <div class="arch">
+    <div class="col">
+      <h3>מקור</h3><div class="ph">מאיפה נכנס האירוע</div>
+      <ul>
+        <li>מערכת הרישוי הממוחשבת<small>היתר, תוכנית התארגנות, טופס 2, בקשת טופס 4</small></li>
+        <li>טופס מפקח בנייד<small>ביקורת שטח: 8 תנאי הסף, תמונה, מיקום</small></li>
+        <li>מוקד 106<small>פנייה עם כתובת או נקודה במפה</small></li>
+        <li>הגבייה<small>יתרת קנסות פתוחה לפי מספר היתר</small></li>
+      </ul>
+    </div>
+    <div class="col core">
+      <h3>מנוע</h3><div class="ph">רשומה אחת לכל אתר</div>
+      <ul>
+        <li>כרטיס אתר<small>מזהה אחד: מספר ההיתר</small></li>
+        <li>מנוע כללים<small>אירוע נכנס, כלל נבדק, פעולה יוצאת</small></li>
+        <li>מתזמן<small>בודק כל 15 דקות את כל השעונים הפתוחים</small></li>
+        <li>חישוב מרחבי<small>מרחק ממוסד חינוך, אתרים פעילים במקטע</small></li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>ערוצים</h3><div class="ph">איך זה מגיע</div>
+      <ul>
+        <li>מייל מתיבת המערכת<small>17 תבניות, סעיף 5</small></li>
+        <li>זימון ביומן<small>תיאום מול חינוך, סיור טופס 4</small></li>
+        <li>שכבת אתרים פעילים במפה העירונית<small>פנימית, ובהמשך גם ציבורית</small></li>
+        <li>הודעת טקסט למנהל העבודה<small>רק בהסלמה ובפנייה דחופה</small></li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>משוב</h3><div class="ph">מה חוזר למערכת</div>
+      <ul>
+        <li>אישור קריאה<small>מי לא פתח תוך 24 שעות, מקבל תזכורת</small></li>
+        <li>"תוקן" עם תמונה<small>מנהל העבודה סוגר ממצא מקישור</small></li>
+        <li>ציון אתר<small>ממוצע הביקורות, על הגדר ובמפה</small></li>
+        <li>דוח שבועי<small>מדדים למנכ"ל, בלי שמישהו מכין</small></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="split">
+    <div>
+      <h3 style="font-size:clamp(20px,1.6vw,28px)">איפה האדם נשאר, ולמה</h3>
+      <p class="lead" style="font-size:.98em">העברת המידע אוטומטית לגמרי. אבל שלוש פעולות דורשות <b>עין או חתימה</b> לפי חוק, ולכן המערכת מכינה אותן עד לחיצה אחת. <span class="lvl e">הערכה</span></p>
+      <div class="auto" id="autoList" style="margin-top:14px"></div>
+    </div>
+    <div>
+      <h3 style="font-size:clamp(20px,1.6vw,28px)">מבנה הנתונים</h3>
+      <p class="lead" style="font-size:.98em">שש טבלאות. מספר ההיתר הוא המפתח שמחבר ביניהן.</p>
+      <div class="models" style="margin-top:14px">
+        <div class="mdl"><h4>אתר <small>sites</small></h4><p>permit_no · address · geom · rova · segment_id · type L/M/S · developer · contractor · foreman_phone · pr_phone · stage · start · end · fence_up_at · ground_at · score</p><div class="d">נוצר באירוע 1, מתעדכן בכל אירוע</div></div>
+        <div class="mdl"><h4>אירוע <small>events</small></h4><p>id · permit_no · type e1–e10 · payload · source · created_at · processed_at</p><div class="d">יומן לא מחיק: כל מה שקרה באתר</div></div>
+        <div class="mdl"><h4>איש קשר <small>contacts</small></h4><p>role · mailbox · phone · rova · active</p><div class="d">תיבות תפקיד, 13 שורות</div></div>
+        <div class="mdl"><h4>ביקורת <small>inspections</small></h4><p>permit_no · inspector · at · c1…c8 · photos · score</p><div class="d">טופס המפקח, 8 תנאי הסף</div></div>
+        <div class="mdl"><h4>ממצא וקנס <small>findings</small></h4><p>permit_no · condition · due_at · fixed_at · fine_amount · paid_at</p><div class="d">השעון של כל ממצא, והחוב לטופס 4</div></div>
+        <div class="mdl"><h4>הודעה <small>outbox</small></h4><p>template · to_role · permit_no · sent_at · opened_at · reminded_at</p><div class="d">כל מייל שיצא, ומי פתח</div></div>
+      </div>
+    </div>
+  </div>
+  <p class="src">הטכנולוגיה המוצעת: מסד נתונים בענן עם מתזמן, פונקציה אחת לכל אירוע, ושליחה מתיבת דואר עירונית. <span class="lvl h">הנחה</span> את החיבור למערכת הרישוי צריך לבדוק מול אגף המחשוב. אם אין ממשק, מתחילים מייצוא יומי של האישורים.</p>
+</section>
+
+<!-- ========== 7. ROLLOUT ========== -->
+<section class="screen" id="a7">
+  <div class="kicker"><span class="num">7</span> · הפעלה</div>
+  <h2 class="h2">ארבעה צעדים עד שהמערכת רצה לבד</h2>
+  <div class="roll">
+    <div class="rl"><span class="ix">צעד 1 · שבועיים</span><h3>החלטת מנכ"ל</h3><p>אישור "נוהל שקיפות וסנכרון": החלטה 2 בשולחן ההחלטות. בלעדיה אין מנדט לחבר אגפים.</p><span class="w">אחראי: מנהלת התחדשות עירונית</span></div>
+    <div class="rl"><span class="ix">צעד 2 · חודש</span><h3>הקמה</h3><p>13 תיבות תפקיד, 17 תבניות, שכבת מקטעי רחוב ומוסדות חינוך, וחיבור או ייצוא ממערכת הרישוי.</p><span class="w">אחראי: מחשוב, GIS</span></div>
+    <div class="rl"><span class="ix">צעד 3 · 6 חודשים</span><h3>פיילוט ברובע אחד</h3><p>כל היתר חדש ברובע נכנס לשעון. קו בסיס בחודש הראשון, ואז כיול הפרמטרים שמסומנים "הנחה".</p><span class="w">אחראי: מנהלת הרובע, אדריכלית העיר</span></div>
+    <div class="rl"><span class="ix">צעד 4 · אחרי הפיילוט</span><h3>הרחבה וחסימה</h3><p>כל העיר. ורק אחרי חוות הדעת המשפטית: הפעלת החסימה האוטומטית בטופס 4.</p><span class="w">נדרש: חוות דעת משפטית, גזבר</span></div>
+  </div>
+  <h3 style="font-size:clamp(18px,1.4vw,24px);margin-top:clamp(28px,5vh,48px)">חמישה מדדים שהמערכת מחשבת לבד, כל שבוע <span class="lvl p">הצעה</span></h3>
+  <div class="kpis">
+    <div class="kpi"><span class="num">&lt; 1 שעה</span><div>מאישור טופס 2 עד שכל הנמענים יודעים</div></div>
+    <div class="kpi"><span class="num">100%</span><div>מהאתרים מוכרים למוקד לפני הפנייה הראשונה</div></div>
+    <div class="kpi"><span class="num">&lt; 48 ש'</span><div>זמן חציוני מממצא בביקורת עד תיקון</div></div>
+    <div class="kpi"><span class="num">0</span><div>גדרות שעומדות מעבר לחלון הגידור</div></div>
+    <div class="kpi"><span class="num">100%</span><div>מסיורי טופס 4 עם נציג הרובע</div></div>
+  </div>
+  <p class="museum">בשדה תעופה אף אחד לא מתקשר לצוות הקרקע כדי לספר שמטוס נוחת. לוח הטיסות מודיע לכולם, כל אחד לפי תפקידו, והמטוס לא ממריא לפני שכל הצ'קליסט סגור.<span>חיבור מתחום רחוק: שעון האתר הוא לוח טיסות עירוני, וטופס 4 הוא אישור ההמראה</span></p>
+  <p class="src">הדף הזה הוא אפיון. המערכת עצמה עוד לא מחוברת למערכות העירייה.</p>
+</section>
+
+</main>
+
+<div class="toast" id="toast">הועתק</div>
+
+<script>
+/* ================= parameters ================= */
+const PDEF=[
+ {k:'notify',t:'יעד זמן יידוע אחרי טופס 2',u:'דקות',v:60,min:15,max:240,step:15,lvl:'h',d:'מתי כל הנמענים חייבים לדעת. מעבר לזה: התראה למנהלת.'},
+ {k:'radius',t:'רדיוס ממוסד חינוך',u:'מ\'',v:150,min:50,max:400,step:25,lvl:'h',d:'אתר בתוך הרדיוס מפעיל את אירוע 3.'},
+ {k:'seg',t:'סף מקטע עומס',u:'אתרים',v:2,min:2,max:5,step:1,lvl:'h',d:'כמה אתרים פעילים במקטע אחד הופכים אותו למקטע עומס. הצעת אדריכלית העיר.'},
+ {k:'fence',t:'חלון הגידור',u:'ימים',v:90,min:30,max:180,step:15,lvl:'h',d:'מהקמת הגדר עד עלייה לקרקע. המסמך קובע שהאישור תחום בזמן, ולא קובע כמה.'},
+ {k:'fix',t:'זמן לתיקון ממצא',u:'שעות',v:48,min:12,max:120,step:12,lvl:'h',d:'מהממצא בביקורת עד ביקורת חוזרת אוטומטית.'},
+ {k:'comp',t:'זמן מענה לפנייה במוקד',u:'שעות',v:24,min:4,max:72,step:4,lvl:'h',d:'מנהל העבודה והפקח צריכים לסגור את הפנייה.'},
+ {k:'gravel',t:'הליכה על מצעים בלי ריצוף',u:'ימים',v:7,min:7,max:7,step:1,lvl:'f',fixed:1,d:'מרבי, לפי המסמך. כלל קבוע בטופס הביקורת.'}
+];
+const LSP='atar-clock-params';
+let P={};PDEF.forEach(p=>P[p.k]=p.v);
+try{Object.assign(P,JSON.parse(localStorage.getItem(LSP)||'{}'))}catch(e){}
+P.gravel=7;
+
+/* ================= contacts ================= */
+const C=[
+ {id:'bp',g:'עירייה',t:'פיקוח על הבנייה',s:'מקור המידע',need:'לדעת כשגדר עומדת בלי עבודה, וכשממצא לא תוקן',give:'היתר, תוכנית התארגנות, טופס 2',ch:'מערכת הרישוי, מייל',addr:'pikuach-bniya@'},
+ {id:'city',g:'עירייה',t:'פיקוח עירוני',s:'המרחב הציבורי',need:'גבולות ההתארגנות המאושרים, ומסלול ביקורת יומי',give:'ביקורת בשטח, טופס בנייד',ch:'מייל, שכבה במפה',addr:'pikuach-ironi@'},
+ {id:'rova',g:'עירייה',t:'מנהלת הרובע',s:'היערכות ומענה לתושב',need:'צפי תחילת עבודות, וזימון לסיור טופס 4',give:'השתתפות ואישור בסיור טופס 4',ch:'מייל, יומן',addr:'rova-n@'},
+ {id:'moked',g:'עירייה',t:'מוקד 106',s:'לומד היום מתלונות',need:'כרטיס אתר ותסריט מענה, לפני הפנייה הראשונה',give:'פניות עם מיקום',ch:'מייל, כרטיס במערכת המוקד',addr:'moked106@'},
+ {id:'edu',g:'עירייה',t:'מנהל החינוך',s:'גנים ובתי ספר',need:'אתר במרחק הליכה ממוסד, ותיאום בטיחות',give:'אישור תיאום עם המוסד',ch:'מייל, יומן',addr:'chinuch@'},
+ {id:'infra',g:'עירייה',t:'אגפי תשתית',s:'דרכים, מאור, גינון, תנועה',need:'עבודות צפויות ליד תשתית, עצים ותאורה',give:'הערות להסדרי תנועה',ch:'מייל',addr:'tashtiot@'},
+ {id:'arch',g:'עירייה',t:'אדריכלית העיר',s:'רצף הליכה וחזות',need:'מקטעי עומס, וסיור השבה לפני טופס 4',give:'תוכנית רצף הליכה למקטע',ch:'מייל, יומן',addr:'adrichalut@'},
+ {id:'fin',g:'עירייה',t:'גזבר וגבייה',s:'קנסות ואגרות',need:'רישום כל קנס בכרטיס האתר',give:'יתרת קנסות פתוחה',ch:'ממשק, מייל',addr:'gviya@'},
+ {id:'ur',g:'עירייה',t:'מנהלת התחדשות עירונית',s:'בעלת המערכת',need:'תמונה עירונית, וחריגות מהיעדים',give:'הגדרות ופרמטרים',ch:'דוח שבועי',addr:'hitchadshut@'},
+ {id:'ceo',g:'עירייה',t:'מנכ"ל',s:'מקבל החלטות',need:'חמישה מדדים בשבוע, בלי שמישהו מכין',give:'החלטות',ch:'דוח שבועי',addr:'mankal@'},
+ {id:'dev',g:'יזם וציבור',t:'יזם',s:'בעל ההיתר',need:'הסטנדרט המחייב, ושעון ברור לכל דרישה',give:'בקשת טופס 4',ch:'מייל',addr:'מכרטיס ההיתר'},
+ {id:'fore',g:'יזם וציבור',t:'מנהל עבודה ונציג פניות',s:'זמינים 24/7, לפי השילוט',need:'ממצאים ופניות, עם קישור "תוקן"',give:'תיקון עם תמונה',ch:'מייל, הודעת טקסט',addr:'מכרטיס ההיתר'},
+ {id:'res',g:'יזם וציבור',t:'תושבים',s:'דיירים ועוברי אורח',need:'לדעת מה קורה, ומי אחראי',give:'פנייה למוקד',ch:'מענה לפונה, מפה ציבורית',addr:'—'}
+];
+const CN=Object.fromEntries(C.map(c=>[c.id,c]));
+
+/* ================= scenario ================= */
+const SC_DEF=[
+ {k:'school',t:'ליד גן או בית ספר',v:true},
+ {k:'seg',t:'אתר נוסף במקטע',v:true},
+ {k:'idle',t:'גדר בלי עבודה',v:false},
+ {k:'viol',t:'ממצא בביקורת',v:true},
+ {k:'comp',t:'פנייה במוקד',v:true},
+ {k:'unpaid',t:'קנס לא שולם',v:true}
+];
+const SC={};SC_DEF.forEach(s=>SC[s.k]=s.v);
+
+/* ================= events ================= */
+const E=[
+ {id:'e1',ph:'היתר',t:'היתר ניתן',day:0,lvl:'p',
+  why:'הרגע שבו בניין מתחיל להפוך לאתר. היום מנהלת הרובע לא יודעת עליו.',
+  inp:['מספר היתר, כתובת, גוש וחלקה','יזם, קבלן, סוג פרויקט L/M/S','צפי תחילת עבודות'],
+  rule:()=>`כשנרשם היתר חדש ב<code>מערכת הרישוי</code>: פותחים <code>כרטיס אתר</code>, ממקמים במפה, ומשייכים <b>לרובע ולמקטע רחוב</b>.`,
+  out:['כרטיס אתר עם מזהה אחד','נקודה בשכבת האתרים','שני מיילים'],
+  to:{bp:'i',rova:'r',arch:'r',dev:'a'},
+  clock:()=>'אין שעון. היזם מקבל את רשימת הדרישות כבר עכשיו, לפני שהזמין גדר.',
+  human:'אף אחד. הכול נגזר מההיתר.',mails:['m1','m2']},
+ {id:'e2',ph:'טופס 2',t:'התארגנות אושרה',day:45,lvl:'p',
+  why:'נקודת המינוף. המידע קיים כאן, ולא עובר הלאה. זה פער 1, הגדול מכולם.',
+  inp:['תוכנית התארגנות מאושרת, PDF','פוליגון הגידור ומעברי הולכי הרגל','תאריכי התחלה וסיום','טלפון מנהל עבודה ונציג פניות 24/7'],
+  rule:()=>`כשטופס 2 מאושר: שולחים לכל הנמענים תוך <b>${P.notify} דקות</b>. מי שלא פתח תוך 24 שעות, מקבל תזכורת. ומחשבים: מוסד חינוך ברדיוס ${P.radius} מ'? ${P.seg} אתרים או יותר במקטע?`,
+  out:['גבולות האתר בשכבה במפה','כרטיס אתר במוקד 106','חמישה מיילים, עם אישור קריאה','בדיקה: אירוע 3 ואירוע 4'],
+  to:{bp:'i',city:'a',rova:'r',moked:'r',infra:'r',fore:'r'},
+  clock:()=>`יעד: כולם יודעים תוך ${P.notify} דקות. חריגה מגיעה למנהלת התחדשות עירונית.`,
+  human:'אף אחד. הפיקוח העירוני רק מאמת שהגבולות בשטח תואמים.',mails:['m3','m4','m5','m6']},
+ {id:'e3',ph:'טופס 2',t:'ליד מוסד חינוך',day:45,cond:'school',lvl:'p',
+  why:'פער 3: מוסדות חינוך מופתעים מעבודות תמ"א צמודות גדר, בלי תיאום בטיחות מקדים.',
+  inp:['מיקום האתר','שכבת גנים ובתי ספר'],
+  rule:()=>`אם יש מוסד חינוך במרחק <b>עד ${P.radius} מ'</b> מגבול האתר: מודיעים למנהל החינוך ושולחים זימון לתיאום בטיחות, לפני תחילת העבודות.`,
+  out:['מייל למנהל החינוך','זימון ביומן: חינוך, מנהל עבודה, הרובע','סימון "רגיש" בכרטיס, שמעלה את תדירות הביקורת'],
+  to:{edu:'a',rova:'r',fore:'a'},
+  clock:()=>'התיאום חייב להתקיים לפני תחילת העבודות. בלי אישור תיאום: תזכורת יומית לחינוך ולמנהל העבודה.',
+  human:'פגישת התיאום עצמה. המערכת קובעת אותה.',mails:['m7']},
+ {id:'e4',ph:'טופס 2',t:'מקטע עומס',day:45,cond:'seg',lvl:'e',
+  why:'פער 4. כל אתר עומד בתקן, והרחוב עדיין קורס. המסמך מאבחן, ולא עונה.',
+  inp:['מקטע הרחוב של האתר','כל האתרים הפעילים באותו מקטע'],
+  rule:()=>`אם במקטע, מצומת לצומת, פעילים <b>${P.seg} אתרים או יותר</b>: המקטע הופך ל"מקטע עומס", ונשלחת בקשה לתוכנית רצף הליכה אחת.`,
+  out:['סימון המקטע במפה','מייל לאדריכלית העיר ולתנועה','משימה: תוכנית רצף הליכה למקטע'],
+  to:{arch:'a',infra:'r',rova:'r'},
+  clock:()=>'תוכנית רצף ההליכה נדרשת לפני שהאתר החדש עולה לקרקע.',
+  human:'התכנון של רצף ההליכה. זו עבודה מקצועית, לא העברת מידע.',mails:['m8']},
+ {id:'e5',ph:'גידור',t:'גדר בלי עבודה',day:()=>45+P.fence,cond:'idle',lvl:'p',
+  why:'היו יזמים שגידרו ועלו לקרקע אחרי שנה. הדיירים היו "כלואים" מאחורי גדר בלי עבודה.',
+  inp:['תאריך הקמת הגדר, מביקורת','תאריך עלייה לקרקע, מדיווח היזם או מביקורת'],
+  rule:()=>`המתזמן בודק כל יום: גדר עומדת ואין עלייה לקרקע. ביום <b>${P.fence-14}</b> תזכורת ליזם. ביום <b>${P.fence}</b> התראה לפיקוח על הבנייה, עם המלצה לבטל את אישור הגידור.`,
+  out:['תזכורת ליזם, 14 יום לפני','התראה לפיקוח על הבנייה','סימון אדום בכרטיס ובמפה'],
+  to:{dev:'a',bp:'a',rova:'r'},
+  clock:()=>`חלון הגידור: ${P.fence} ימים מהקמת הגדר.`,
+  human:'ההחלטה לבטל את אישור הגידור. המערכת מגישה אותה מוכנה.',mails:['m9']},
+ {id:'e6',ph:'ביצוע',t:'ביקורת שטח',day:60,lvl:'p',
+  why:'פער 5: מצוקת כוח אדם. אי אפשר לבקר בכל אתר כל יום, אז מבקרים איפה שהסיכון.',
+  inp:['כל האתרים הפעילים','ימים מאז הביקורת האחרונה','פניות, קרבה לחינוך, ממצאים פתוחים'],
+  rule:()=>`בכל בוקר המערכת מדרגת את האתרים לפי <b>ציון סיכון</b>, ובונה מסלול לצוות המשימה המשולב. המפקח ממלא בנייד את 8 תנאי הסף, כולל מצעים בלי ריצוף מעל ${P.gravel} ימים.`,
+  out:['מסלול ביקורת יומי','ציון אתר מ-0 עד 100','תמונות בכרטיס האתר'],
+  to:{bp:'a',city:'a',fore:'r'},
+  clock:()=>'כל אתר מקבל ביקורת לפחות פעם בשבוע. אתר "רגיש" לפחות פעמיים.',
+  human:'המפקח בשטח. אין תחליף לעין, אבל הוא לא מתכנן מסלול ולא מקליד דוח.',mails:['m10']},
+ {id:'e7',ph:'ביצוע',t:'ממצא והסלמה',day:200,cond:'viol',lvl:'p',
+  why:'האכיפה של המסמך חזקה במקל. כאן המקל מקבל שעון, והקנס מגיע לכרטיס.',
+  inp:['תנאי סף שלא התקיים, מהביקורת','תמונה ומיקום'],
+  rule:()=>`ממצא פותח שעון של <b>${P.fix} שעות</b>. מנהל העבודה מקבל קישור "תוקן" עם תמונה. לא תוקן: ביקורת חוזרת אוטומטית, והמלצה לקנס עם הממצא והתמונות.`,
+  out:['מכתב ממצאים ליזם ולמנהל העבודה','ביקורת חוזרת במסלול','המלצת קנס, ורישום בגבייה'],
+  to:{fore:'a',dev:'r',bp:'a',fin:'r'},
+  clock:()=>`${P.fix} שעות לתיקון. אחר כך המלצת קנס.`,
+  human:'החתימה על הקנס. המערכת ממלאת את כל השדות.',mails:['m11','m12']},
+ {id:'e8',ph:'ביצוע',t:'פנייה במוקד',day:260,cond:'comp',lvl:'p',
+  why:'היום המוקד לומד על האתר מהפנייה. כאן הוא כבר מכיר את האתר, ויודע למי להעביר.',
+  inp:['פנייה במוקד 106, עם כתובת','מיקום הפנייה'],
+  rule:()=>`פנייה בטווח של 100 מ' מאתר פעיל משויכת לאתר. היא עוברת למנהל העבודה ולפקח, עם שעון של <b>${P.comp} שעות</b>. הפונה מקבל מענה מיד, עם שם האחראי.`,
+  out:['פנייה משויכת לכרטיס','מייל ומסרון למנהל העבודה','מענה לפונה','ציון הסיכון של האתר עולה'],
+  to:{res:'i',moked:'i',fore:'a',city:'a'},
+  clock:()=>`${P.comp} שעות לסגירה. לא נסגרה: עוברת לממצא, אירוע 7.`,
+  human:'אף אחד. המוקדן לא צריך לחפש מי אחראי.',mails:['m13','m14']},
+ {id:'e9',ph:'טופס 4',t:'בקשת טופס 4',day:1095,lvl:'p',
+  why:'פער 2, ונקודת המנוף של המסמך: מנהלות הרובע לא בסיור, ויזם יכול לצבור קנסות בלי לשלם.',
+  inp:['בקשת טופס 4 ממערכת הרישוי','יתרת קנסות מהגבייה','תיעוד המצב הקיים מאירוע 1'],
+  rule:()=>`כשמוגשת בקשה: נקבע סיור השבה עם <b>הרובע, אדריכלות העיר והפיקוח</b>, ונבדקת יתרת הקנסות. ${SC.unpaid?'<b>יש יתרה פתוחה: הבקשה מסומנת כחסומה.</b>':'אין יתרה: הבקשה ממשיכה.'}`,
+  out:['זימון לסיור טופס 4','רשימת פריטים לסגירה','חסימה או שחרור, לפי חוות הדעת המשפטית'],
+  to:{dev:'i',fin:'i',rova:'a',arch:'a',bp:'a'},
+  clock:()=>'הסיור נקבע תוך 7 ימים מהבקשה.',
+  human:'אישור ההשבה בסיור. והחסימה עצמה מופעלת רק אחרי חוות דעת משפטית.',mails:['m15','m16']},
+ {id:'e10',ph:'תמיד',t:'דוח שבועי',day:7,lvl:'p',
+  why:'המסמך לא מגדיר אף מדד הצלחה. כאן המדדים מחושבים לבד.',
+  inp:['כל האירועים מהשבוע','כל השעונים הפתוחים'],
+  rule:()=>'בכל יום ראשון בבוקר: חמישה מדדים, מקטעי עומס, ממצאים פתוחים וקנסות. בלי שמישהו מכין.',
+  out:['דוח בעמוד אחד','חריגות בראש הדוח'],
+  to:{ceo:'r',ur:'r',arch:'r'},
+  clock:()=>'שבועי.',
+  human:'אף אחד.',mails:['m17']}
+];
+const EN=Object.fromEntries(E.map(e=>[e.id,e]));
+const dayOf=e=>typeof e.day==='function'?e.day():e.day;
+const active=e=>!e.cond||SC[e.cond];
+
+/* ================= mails ================= */
+const SIG='\n\nשעון האתר · מנהלת התחדשות עירונית, עיריית אשדוד\nהודעה אוטומטית. כרטיס האתר: [[קישור_לכרטיס]]';
+const M={
+ m1:{ev:'e1',to:['rova'],t:'אתר חדש ברובע',subj:'אתר חדש ברובע [[רובע]]: [[כתובת]], צפי תחילה [[תאריך_התחלה]]',
+  body:`שלום,
+
+ניתן היתר בנייה מספר [[מספר_היתר]] ב[[כתובת]].
+סוג הפרויקט: [[סוג_פרויקט]]. היזם: [[יזם]].
+צפי תחילת עבודות: [[תאריך_התחלה]].
+
+מה זה אומר לרובע: בעוד כמה שבועות הבניין הופך לאתר, והדיירים ממשיכים לגור בו.
+העדכון הבא יגיע אוטומטית, כשתאושר תוכנית ההתארגנות.`},
+ m2:{ev:'e1',to:['dev'],t:'הסטנדרט ליזם',subj:'היתר [[מספר_היתר]]: הסטנדרט המחייב למרחב הציבורי',
+  body:`שלום [[יזם]],
+
+לפני שמזמינים גדר, אלה תנאי הסף שייבדקו בכל ביקורת:
+1. רצועת הליכה פנויה ורציפה, 1.3 מ' נטו לפחות.
+2. גדר מדברת קשיחה וממותגת. שערים נפתחים פנימה בלבד.
+3. גגון קשיח ברוחב 1.5 מ' נטו בכל כניסה פעילה.
+4. תאורת מעבר משקיעה עד זריחה, באישור חשמלאי.
+5. פיגומים עטופים ברשת צפופה, וניקוי יומי של המדרכה.
+6. הליכה על מצעים בלי ריצוף: עד {{gravel}} ימים.
+7. שלט 1.5×1.5 מ' עם מספר ההיתר, ומנהל עבודה ונציג פניות זמינים 24/7.
+8. כיסוי בורות ורמפות לפי המפרט הטכני בלבד.
+
+אישור הגידור תחום ל-{{fence}} ימים מהקמת הגדר עד עלייה לקרקע.
+ממצא בביקורת יש לתקן תוך {{fix}} שעות.
+תשלום קנסות המרחב הציבורי ייבדק לפני טופס 4.
+
+המפרט המלא: [[קישור_למפרט]]`},
+ m3:{ev:'e2',to:['city'],t:'גבולות לפיקוח העירוני',subj:'התארגנות מאושרת: [[כתובת]], גבולות ותאריכים',
+  body:`שלום,
+
+אושרה תוכנית התארגנות (טופס 2) ל[[כתובת]], היתר [[מספר_היתר]].
+גבולות הגידור ומעברי הולכי הרגל המאושרים: [[קישור_לתוכנית]]
+תקופת העבודות: [[תאריך_התחלה]] עד [[תאריך_סיום]].
+מנהל העבודה, 24/7: [[טלפון_מנהל_עבודה]].
+
+מה נדרש: אימות בשטח שהגדר עומדת בגבולות המאושרים, בביקורת הראשונה.
+האתר נכנס למסלול הביקורת של צוות המשימה המשולב.`},
+ m4:{ev:'e2',to:['moked'],t:'כרטיס אתר למוקד',subj:'כרטיס אתר למוקד 106: [[כתובת]]',
+  body:`שלום,
+
+אתר התחדשות עירונית פעיל ב[[כתובת]], מ-[[תאריך_התחלה]] עד [[תאריך_סיום]].
+
+תסריט מענה לפונה:
+"בכתובת הזו פועל אתר בנייה מאושר. מנהל העבודה זמין 24/7 בטלפון [[טלפון_מנהל_עבודה]]. הפנייה שלך הועברה אליו ולפקח, ותטופל תוך {{comp}} שעות."
+
+פנייה במרחק עד 100 מ' מהאתר תשויך אליו אוטומטית.`},
+ m5:{ev:'e2',to:['rova'],t:'עדכון לרובע: מתחילים',subj:'[[כתובת]] הופך לאתר: התארגנות אושרה',
+  body:`שלום,
+
+אושרה תוכנית ההתארגנות ל[[כתובת]].
+העבודות מתחילות ב-[[תאריך_התחלה]], ונמשכות עד [[תאריך_סיום]].
+מעבר הולכי הרגל המאושר: [[תיאור_מעבר]].
+
+להודעה לדיירים ולתושבים: מנהל העבודה [[שם_מנהל_עבודה]], [[טלפון_מנהל_עבודה]]. נציג פניות הציבור: [[טלפון_נציג_פניות]].`},
+ m6:{ev:'e2',to:['infra'],t:'לאגפי התשתית',subj:'עבודות צפויות ליד תשתית עירונית: [[כתובת]]',
+  body:`שלום,
+
+אושרה התארגנות ל[[כתובת]], מ-[[תאריך_התחלה]].
+בתחום ההתארגנות ובצמוד לו: [[תשתיות_בתחום]] (עצי רחוב, עמודי תאורה, תמרורים, תחנות).
+
+אם נדרש הסדר תנועה, הגנה על עץ או העתקת מתקן: משיבים להודעה הזו, והתשובה נכנסת לכרטיס האתר.`},
+ m7:{ev:'e3',to:['edu','fore'],t:'תיאום בטיחות עם חינוך',subj:'אתר תמ"א במרחק [[מרחק]] מ\' מ[[מוסד]]: תיאום בטיחות',
+  body:`שלום,
+
+אתר בנייה ב[[כתובת]] נמצא במרחק [[מרחק]] מ' מ[[מוסד]] (הסף: {{radius}} מ').
+העבודות מתחילות ב-[[תאריך_התחלה]].
+
+נקבעה פגישת תיאום בטיחות: [[מועד_תיאום]].
+משתתפים: מנהל החינוך או נציג המוסד, מנהל העבודה, מנהלת הרובע.
+על הפרק: מסלול ההליכה של הילדים, שעות כניסת משאיות, וגידור מול המוסד.
+
+עד שהתיאום מאושר, תישלח תזכורת יומית.`},
+ m8:{ev:'e4',to:['arch','infra'],t:'מקטע עומס',subj:'מקטע עומס: [[מקטע]], [[מספר_אתרים]] אתרים פעילים',
+  body:`שלום,
+
+עם אישור ההתארגנות ב[[כתובת]], במקטע [[מקטע]] פעילים עכשיו [[מספר_אתרים]] אתרים (הסף: {{seg}}).
+
+המקטע סומן כ"מקטע עומס". נדרש:
+1. תוכנית רצף הליכה אחת לכל המקטע, מצומת לצומת.
+2. מתאם רחוב אחד מול כל הקבלנים.
+3. בדיקת שטח התארגנות משותף.
+
+מפת המקטע והאתרים: [[קישור_למקטע]]`},
+ m9:{ev:'e5',to:['dev','bp'],t:'גדר בלי עבודה',subj:'הגדר ב[[כתובת]] עומדת [[ימים_מגידור]] ימים בלי עבודה',
+  body:`שלום,
+
+הגדר ב[[כתובת]] הוקמה ב-[[תאריך_גידור]]. עד היום לא דווחה עלייה לקרקע.
+אישור הגידור תחום ל-{{fence}} ימים.
+
+ליזם: יש לעלות לקרקע או לפרק את הגידור עד [[תאריך_סוף_חלון]].
+לפיקוח על הבנייה: בתום החלון המלצה לבטל את אישור הגידור תגיע מוכנה לחתימה.`},
+ m10:{ev:'e6',to:['bp','city'],t:'מסלול ביקורת יומי',subj:'מסלול הביקורת להיום: [[מספר_אתרים_במסלול]] אתרים',
+  body:`בוקר טוב,
+
+מסלול צוות המשימה להיום, לפי ציון סיכון:
+[[רשימת_אתרים_במסלול]]
+
+לכל אתר: קישור לטופס הביקורת בנייד, עם 8 תנאי הסף.
+ממצא שנרשם בטופס פותח שעון של {{fix}} שעות, ונשלח למנהל העבודה לבד.`},
+ m11:{ev:'e7',to:['fore','dev'],t:'ממצאי ביקורת',subj:'ממצאי ביקורת ב[[כתובת]]: תיקון עד [[מועד_תיקון]]',
+  body:`שלום [[שם_מנהל_עבודה]],
+
+בביקורת ב-[[תאריך_ביקורת]] נמצא:
+[[ממצאים_עם_תמונות]]
+
+יש לתקן תוך {{fix}} שעות, עד [[מועד_תיקון]].
+אחרי התיקון לוחצים "תוקן" ומצרפים תמונה: [[קישור_תוקן]]
+בתום הזמן תתקיים ביקורת חוזרת. ממצא שלא תוקן יוביל להמלצת קנס.`},
+ m12:{ev:'e7',to:['bp','fin'],t:'המלצת קנס',subj:'לא תוקן: המלצת קנס, [[כתובת]]',
+  body:`שלום,
+
+הממצא מ-[[תאריך_ביקורת]] ב[[כתובת]] לא תוקן בזמן ({{fix}} שעות).
+בביקורת החוזרת: [[ממצא_חוזר]].
+
+המלצת קנס מוכנה לחתימה, עם הממצא, התמונות והסעיף: [[קישור_לקנס]]
+אחרי החתימה הקנס נרשם בגבייה ובכרטיס האתר, ונבדק לפני טופס 4.`},
+ m13:{ev:'e8',to:['fore','city'],t:'פנייה ליד האתר',subj:'פנייה [[מספר_פנייה]] ליד האתר ב[[כתובת]]',
+  body:`שלום,
+
+התקבלה במוקד 106 פנייה בטווח האתר שלך:
+"[[תוכן_הפנייה]]"
+
+זמן לסגירה: {{comp}} שעות, עד [[מועד_סגירה]].
+סגירה עם תמונה: [[קישור_תוקן]]
+פנייה שלא נסגרה בזמן הופכת לממצא.`},
+ m14:{ev:'e8',to:['res'],t:'מענה לפונה',subj:'קיבלנו את הפנייה שלך: [[מספר_פנייה]]',
+  body:`שלום,
+
+תודה על הפנייה. היא שויכה לאתר הבנייה ב[[כתובת]].
+האחראי באתר: [[שם_מנהל_עבודה]], זמין 24/7 בטלפון [[טלפון_מנהל_עבודה]].
+גם הפיקוח העירוני קיבל את הפנייה.
+
+נעדכן כשהפנייה תיסגר, ולא יאוחר מ-{{comp}} שעות.`},
+ m15:{ev:'e9',to:['rova','arch','bp'],t:'סיור טופס 4',subj:'סיור השבה לפני טופס 4: [[כתובת]], [[מועד_סיור]]',
+  body:`שלום,
+
+הוגשה בקשה לטופס 4 ב[[כתובת]].
+נקבע סיור השבה: [[מועד_סיור]].
+משתתפים: נציג הרובע, אדריכלות העיר, פיקוח על הבנייה, מנהל העבודה.
+
+לבדיקה בסיור: מדרכה, ריצוף, עצים, תאורה וריהוט רחוב, מול תיעוד המצב הקיים מתחילת העבודות: [[קישור_לתיעוד]].
+אישור ההשבה נרשם בטופס בנייד, בסוף הסיור.`},
+ m16:{ev:'e9',to:['dev'],t:'טופס 4: חסום או משוחרר',subj:'בקשת טופס 4, [[כתובת]]: [[מצב_בקשה]]',
+  body:`שלום [[יזם]],
+
+בקשתך לטופס 4 ב[[כתובת]] נבדקה.
+
+[[פריטים_פתוחים]]
+יתרת קנסות מרחב ציבורי: [[יתרת_קנסות]] ש"ח.
+
+לפי החלטת העירייה, טופס 4 יינתן לאחר סגירת כל הפריטים והחובות.
+תשלום: [[קישור_לתשלום]]`},
+ m17:{ev:'e10',to:['ceo','ur','arch'],t:'דוח שבועי',subj:'שעון האתר, שבוע [[מספר_שבוע]]: [[כותרת_מחושבת]]',
+  body:`שלום,
+
+אתרים פעילים: [[אתרים_פעילים]]. מקטעי עומס: [[מקטעי_עומס]].
+
+1. זמן יידוע אחרי טופס 2: [[זמן_יידוע]] (יעד: {{notify}} דקות).
+2. אתרים שהמוקד הכיר לפני הפנייה הראשונה: [[אחוז_מוכרים]].
+3. זמן חציוני מממצא לתיקון: [[זמן_תיקון]] (יעד: {{fix}} שעות).
+4. גדרות מעבר לחלון הגידור: [[גדרות_חורגות]].
+5. סיורי טופס 4 עם נציג הרובע: [[אחוז_סיורים]].
+
+חריגות השבוע: [[חריגות]].`}
+};
+Object.keys(M).forEach((k,i)=>M[k].n=i+1);
+
+/* sample site for the run (fictional) */
+const SAMPLE={'כתובת':'רח\' הדוגמה 12','רובע':'ג\'','תאריך_התחלה':'1.3','מספר_היתר':'2026-0417','מרחק':'90','מוסד':'גן הדוגמה','מקטע':'הדוגמה, בין הצמתים','מספר_אתרים':'3','ימים_מגידור':'','מועד_תיקון':'עוד 48 שעות','מספר_פנייה':'106-5521','מועד_סיור':'בעוד 7 ימים','מספר_אתרים_במסלול':'14','מצב_בקשה':'נבדקה','מספר_שבוע':'','כותרת_מחושבת':'מדדים השבוע'};
+/* ================= helpers ================= */
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function renderTxt(s,html){
+  let r=html?esc(s):s;
+  r=r.replace(/\{\{(\w+)\}\}/g,(m,k)=>html?`<span class="pv">${P[k]}</span>`:P[k]);
+  r=r.replace(/\[\[([^\]]+)\]\]/g,(m,k)=>html?`<span class="var">${k.replace(/_/g,' ')}</span>`:`{${k.replace(/_/g,' ')}}`);
+  return r;
+}
+function mailFull(id,html){const m=M[id];return {subj:renderTxt(m.subj,html),body:renderTxt(m.body+SIG,html)}}
+const ICON={
+ in:'<svg viewBox="0 0 16 16"><path d="M8 2v8M4.5 6.5L8 10l3.5-3.5M3 13h10"/></svg>',
+ out:'<svg viewBox="0 0 16 16"><path d="M8 14V6M4.5 9.5L8 6l3.5 3.5M3 3h10"/></svg>',
+ rule:'<svg viewBox="0 0 16 16"><path d="M8 2l6 6-6 6-6-6z"/></svg>',
+ clock:'<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>',
+ human:'<svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="2.5"/><path d="M3 14c0-3 2.2-5 5-5s5 2 5 5"/></svg>',
+ who:'<svg viewBox="0 0 16 16"><circle cx="5.5" cy="6" r="2"/><circle cx="11" cy="6" r="2"/><path d="M1.5 13c0-2.2 1.8-4 4-4s4 1.8 4 4M9 9.2c.6-.2 1.3-.2 2-.2 2.2 0 4 1.8 4 4"/></svg>',
+ mail:'<svg viewBox="0 0 16 16"><rect x="2" y="3.5" width="12" height="9" rx="1"/><path d="M2.5 4l5.5 4.5L13.5 4"/></svg>'
+};
+const toast=t=>{const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),1400)};
+function copyMail(id){const f=mailFull(id,false);const txt=`נושא: ${f.subj}\n\n${f.body}`;
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('הטיוטה הועתקה')).catch(()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('הטיוטה הועתקה')})}
+
+/* ================= state ================= */
+let selE='e2',selC=null,curMail='m3';
+
+/* ================= scenario switches ================= */
+function drawScen(){
+  const w=document.getElementById('scen');
+  w.innerHTML='<span class="lbl">תרחיש לאתר:</span>'+SC_DEF.map(s=>`<button class="sw" data-k="${s.k}" aria-pressed="${SC[s.k]}"><i></i>${s.t}</button>`).join('');
+  w.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{SC[b.dataset.k]=!SC[b.dataset.k];drawScen();drawMat();drawPanel();resetSim()});
+}
+
+/* ================= matrix ================= */
+function drawMat(){
+  const t=document.getElementById('mat');
+  let h='<thead><tr><th></th>';
+  E.forEach((e,i)=>{h+=`<th><button class="evh ${selE===e.id?'on':''} ${active(e)?'':'off'}" data-e="${e.id}" title="${e.t}"><span class="num">${i+1}</span><span class="t">${e.t}</span><span class="ph">${e.ph}</span></button></th>`});
+  h+='</tr></thead><tbody>';
+  let g='';
+  C.forEach(c=>{
+    if(c.g!==g){g=c.g;h+=`<tr class="grp"><th colspan="${E.length+1}">${g}</th></tr>`}
+    h+=`<tr class="${selC===c.id?'rowon':''}"><th><button class="rowh ${selC===c.id?'on':''}" data-c="${c.id}" title="${c.s}">${c.t}<small>${c.s}</small></button></th>`;
+    E.forEach(e=>{const v=e.to[c.id];h+=`<td class="${selE===e.id?'colon':''} ${active(e)?'':'dim'}">${v?`<i class="dot ${v}" data-e="${e.id}" data-c="${c.id}" title="${c.t}: ${v==='i'?'מוסר קלט':v==='r'?'מקבל':'נדרש לפעול'}"></i>`:''}</td>`});
+    h+='</tr>';
+  });
+  t.innerHTML=h+'</tbody>';
+  const toPanel=()=>{if(innerWidth<900)document.getElementById('panel').scrollIntoView({behavior:'smooth'})};
+  t.querySelectorAll('.evh').forEach(b=>b.onclick=()=>{selE=b.dataset.e;selC=null;drawMat();drawPanel();toPanel()});
+  t.querySelectorAll('.rowh').forEach(b=>b.onclick=()=>{selC=selC===b.dataset.c?null:b.dataset.c;drawMat();drawPanel();toPanel()});
+  t.querySelectorAll('.dot').forEach(d=>d.onclick=()=>{selE=d.dataset.e;selC=null;drawMat();drawPanel()});
+}
+
+/* ================= panel ================= */
+const lvlTag=l=>l==='e'?'<span class="lvl e">תוספת אדריכלית העיר</span>':'<span class="lvl p">הצעת המסמך</span>';
+function drawPanel(){
+  const p=document.getElementById('panel');
+  if(selC){
+    const c=CN[selC];
+    const evs=E.filter(e=>e.to[c.id]);
+    const mails=Object.keys(M).filter(k=>M[k].to.includes(c.id));
+    p.innerHTML=`<div class="pk"><span class="num">${evs.length}</span><span>אירועים שנוגעים ל${c.t}</span></div>
+    <h3>${c.t}</h3><p class="why">${c.s}</p>
+    <div class="io">
+      <div class="box in"><h4>${ICON.in}מה מוסר למערכת</h4><p>${c.give}</p></div>
+      <div class="box out"><h4>${ICON.out}מה צריך ממנה</h4><p>${c.need}</p></div>
+      <div class="box rule"><h4>${ICON.who}באילו אירועים</h4><div class="chips">${evs.map(e=>`<button class="chip ${e.to[c.id]}" data-e="${e.id}">${E.indexOf(e)+1} · ${e.t}</button>`).join('')}</div></div>
+      <div class="box rule"><h4>${ICON.mail}ערוץ ותיבה</h4><p>${c.ch} · <span class="num" style="direction:ltr;display:inline-block">${c.addr.endsWith('@')?c.addr+'[דומיין העירייה]':c.addr}</span></p></div>
+    </div>
+    <div class="mails">${mails.map(k=>mailBtn(k)).join('')||'<p class="why">לא מקבל מייל ישיר.</p>'}</div>`;
+  }else{
+    const e=EN[selE],i=E.indexOf(e)+1,d=dayOf(e);
+    const ok=active(e);
+    p.innerHTML=`<div class="pk"><span class="num">${i}</span><span>אירוע · ${e.ph} · ${e.id==='e10'?'כל שבוע':'יום '+d} בדוגמה</span></div>
+    <h3>${e.t} ${lvlTag(e.lvl)}</h3>
+    ${ok?'':'<p class="why" style="color:var(--bad)">בתרחיש שנבחר האירוע הזה לא קורה. מדליקים את המתג שלו למעלה.</p>'}
+    <p class="why">${e.why}</p>
+    <div class="io">
+      <div class="box in"><h4>${ICON.in}מה נכנס</h4><ul>${e.inp.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <div class="box out"><h4>${ICON.out}מה יוצא</h4><ul>${e.out.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <div class="box rule"><h4>${ICON.rule}הכלל</h4><p>${e.rule()}</p></div>
+      <div class="box rule"><h4>${ICON.who}מי</h4><div class="chips">${Object.entries(e.to).map(([k,v])=>`<button class="chip ${v}" data-c="${k}">${CN[k].t}</button>`).join('')}</div></div>
+      <div class="box clock"><h4>${ICON.clock}שעון והסלמה</h4><p>${e.clock()}</p></div>
+      <div class="box human"><h4>${ICON.human}איפה אדם</h4><p>${e.human}</p></div>
+    </div>
+    <div class="mails">${e.mails.map(k=>mailBtn(k)).join('')}</div>`;
+  }
+  p.querySelectorAll('.chip[data-e]').forEach(b=>b.onclick=()=>{selE=b.dataset.e;selC=null;drawMat();drawPanel()});
+  p.querySelectorAll('.chip[data-c]').forEach(b=>b.onclick=()=>{selC=b.dataset.c;drawMat();drawPanel()});
+  p.querySelectorAll('.mailbtn').forEach(b=>b.onclick=()=>openMail(b.dataset.m));
+}
+function mailBtn(k){const m=M[k];return `<button class="mailbtn" data-m="${k}">${ICON.mail}<span><b>טיוטה ${m.n}: ${m.t}</b> · אל ${m.to.map(x=>CN[x].t).join(', ')}</span></button>`}
+function openMail(k){curMail=k;drawMailList();drawMail();document.getElementById('a5').scrollIntoView({behavior:'smooth'})}
+
+/* ================= simulation ================= */
+let simQ=[],simI=0,simT=null;
+function buildSim(){
+  const steps=[];
+  E.forEach(e=>{if(!active(e))return;
+    if(e.id==='e10'){[7,365,730].forEach(d=>steps.push({e,d}));return}
+    if(e.id==='e5'){steps.push({e,d:45+P.fence-14,only:'dev',pre:1});steps.push({e,d:45+P.fence});return}
+    if(e.id==='e7'){steps.push({e,d:200,mails:['m11']});steps.push({e,d:200+Math.ceil(P.fix/24),mails:['m12']});return}
+    steps.push({e,d:dayOf(e)});
+  });
+  if(SC.viol||SC.comp){}
+  steps.sort((a,b)=>a.d-b.d||E.indexOf(a.e)-E.indexOf(b.e));
+  return steps;
+}
+function resetSim(){clearInterval(simT);simT=null;simQ=buildSim();simI=0;document.getElementById('dayN').textContent='0';
+  document.getElementById('outbox').innerHTML='<div class="empty">תיבת הדואר היוצא של המערכת. לוחצים "הרצה", והמיילים נשלחים לפי סדר האירועים.</div>';
+  document.getElementById('playBtn').lastChild.textContent='הרצה: מההיתר עד טופס 4'}
+function step(){
+  if(simI>=simQ.length){clearInterval(simT);simT=null;document.getElementById('playBtn').lastChild.textContent='הרצה מחדש';return false}
+  const s=simQ[simI++],e=s.e;
+  document.getElementById('dayN').textContent=s.d;
+  selE=e.id;selC=null;drawMat();drawPanel();
+  const hb=document.querySelector(`.evh[data-e="${e.id}"]`);if(hb){hb.classList.add('fire')}
+  const ob=document.getElementById('outbox');
+  if(ob.querySelector('.empty'))ob.innerHTML='';
+  let ms=s.mails||e.mails;
+  if(e.id==='e5')ms=['m9'];
+  ms.forEach(k=>{const m=M[k];let subj=m.subj.replace(/\{\{(\w+)\}\}/g,(x,k)=>P[k]).replace(/\[\[([^\]]+)\]\]/g,(x,k)=>k==='ימים_מגידור'?P.fence:k==='מספר_שבוע'?Math.ceil(s.d/7):(SAMPLE[k]||k.replace(/_/g,' ')));
+    let cls='';let to=(s.only?[s.only]:m.to).map(x=>CN[x].t).join(', ');
+    if(k==='m16'){subj=SC.unpaid?'טופס 4 חסום: יתרת קנסות פתוחה':'טופס 4 משוחרר: כל הפריטים נסגרו';cls=SC.unpaid?'blk':'ok'}
+    if(e.id==='e5'&&s.pre)subj='תזכורת: 14 ימים לסוף חלון הגידור';
+    const row=document.createElement('div');row.className='ob '+cls;
+    row.innerHTML=`<span class="d">יום ${s.d}</span><span class="w">${to}</span><span class="s" data-m="${k}">${subj}</span>`;
+    row.querySelector('.s').onclick=()=>openMail(k);
+    ob.prepend(row);
+  });
+  return true;
+}
+document.getElementById('playBtn').onclick=()=>{
+  if(simT){clearInterval(simT);simT=null;document.getElementById('playBtn').lastChild.textContent='המשך';return}
+  if(simI>=simQ.length)resetSim();
+  document.getElementById('playBtn').lastChild.textContent='עצירה';
+  step();simT=setInterval(()=>{if(!step()){}},1300);
+};
+document.getElementById('stepBtn').onclick=()=>{clearInterval(simT);simT=null;if(simI>=simQ.length)resetSim();step()};
+document.getElementById('resetBtn').onclick=()=>{resetSim();selE='e2';drawMat();drawPanel()};
+
+/* ================= params ================= */
+function drawParams(){
+  const w=document.getElementById('params');
+  w.innerHTML=PDEF.map(p=>`<div class="pm ${p.fixed?'fixed':''}"><span class="k">${p.t} <span class="lvl ${p.lvl}">${p.lvl==='f'?'עובדה':'הנחה'}</span></span>
+   <span class="v"><span class="num" id="pv-${p.k}">${P[p.k]}</span><small>${p.u}</small></span>
+   <input type="range" min="${p.min}" max="${p.max}" step="${p.step}" value="${P[p.k]}" data-k="${p.k}" aria-label="${p.t}">
+   <p>${p.d}</p></div>`).join('');
+  w.querySelectorAll('input').forEach(inp=>inp.oninput=()=>{P[inp.dataset.k]=+inp.value;document.getElementById('pv-'+inp.dataset.k).textContent=inp.value;
+    try{localStorage.setItem(LSP,JSON.stringify(P))}catch(e){};drawPanel();drawMail();drawContacts();if(!simT)resetSim()});
+}
+document.getElementById('paramReset').onclick=()=>{PDEF.forEach(p=>P[p.k]=p.v);try{localStorage.removeItem(LSP)}catch(e){};drawParams();drawPanel();drawMail();resetSim()};
+
+/* ================= contacts table ================= */
+function drawContacts(){
+  const t=document.getElementById('ctable');
+  let h='<thead><tr><th>תפקיד</th><th>מה מוסר</th><th>מה מקבל</th><th class="hide-m">אירועים</th><th class="hide-m">טיוטות</th><th>תיבה</th></tr></thead><tbody>';
+  C.forEach(c=>{
+    const evs=E.filter(e=>e.to[c.id]).map(e=>E.indexOf(e)+1);
+    const ms=Object.keys(M).filter(k=>M[k].to.includes(c.id)).map(k=>M[k].n);
+    h+=`<tr><td>${c.t}</td><td>${c.give}</td><td>${c.need}</td><td class="cnt hide-m">${evs.join(' · ')}</td><td class="cnt hide-m">${ms.join(' · ')||'—'}</td><td class="addr">${c.addr.endsWith('@')?c.addr+'…':c.addr}</td></tr>`;
+  });
+  t.innerHTML=h+'</tbody>';
+}
+
+/* ================= mail drafts ================= */
+function drawMailList(){
+  const w=document.getElementById('mlist');
+  w.innerHTML=Object.keys(M).map(k=>{const m=M[k],e=EN[m.ev];return `<button data-m="${k}" class="${curMail===k?'on':''}"><span class="num">${m.n}</span><span>${m.t}<small>אירוע ${E.indexOf(e)+1}: ${e.t} · אל ${m.to.map(x=>CN[x].t).join(', ')}</small></span></button>`}).join('');
+  w.querySelectorAll('button').forEach(b=>b.onclick=()=>{curMail=b.dataset.m;drawMailList();drawMail()});
+}
+function drawMail(){
+  const m=M[curMail],f=mailFull(curMail,true),e=EN[m.ev];
+  document.getElementById('mail').innerHTML=`<div class="mh"><span>מאת</span><div>שעון האתר · מנהלת התחדשות עירונית</div><span>אל</span><div>${m.to.map(x=>CN[x].t).join(', ')}</div><span>נושא</span><div class="subj">${f.subj}</div></div>
+  <div class="mb">${f.body}</div>
+  <div class="mf"><button class="btn dark" id="copyBtn"><svg viewBox="0 0 16 16"><rect x="5" y="5" width="8" height="9" rx="1"/><path d="M3 11V3a1 1 0 0 1 1-1h6"/></svg>העתקת הטיוטה</button><button class="btn" id="toEv">לאירוע ${E.indexOf(e)+1}</button><span class="note">נשלח באירוע ${E.indexOf(e)+1}: ${e.t}</span></div>`;
+  document.getElementById('copyBtn').onclick=()=>copyMail(curMail);
+  document.getElementById('toEv').onclick=()=>{selE=m.ev;selC=null;drawMat();drawPanel();document.getElementById('a2').scrollIntoView({behavior:'smooth'})};
+}
+
+/* ================= auto vs human ================= */
+document.getElementById('autoList').innerHTML=[
+ ['כל ההודעות בין האגפים, 17 תבניות','אוטומטי'],
+ ['שעונים, תזכורות והסלמות','אוטומטי'],
+ ['מסלול הביקורת היומי','אוטומטי'],
+ ['שיוך פנייה במוקד לאתר ולאחראי','אוטומטי'],
+ ['דוח שבועי למנכ"ל','אוטומטי'],
+ ['ביקורת בשטח: עין של מפקח','אדם, בטופס מוכן',1],
+ ['חתימה על קנס','אדם, לחיצה אחת',1],
+ ['חסימת טופס 4','אחרי חוות דעת משפטית',1]
+].map(([t,s,h])=>`<div class="ar ${h?'h':''}"><span>${t}</span><span class="st">${s}</span></div>`).join('');
+
+/* ================= nav highlight ================= */
+const secs=[...document.querySelectorAll('.screen')];
+const navA=[...document.querySelectorAll('#nav a')];
+addEventListener('scroll',()=>{let k=0;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.4)k=i});navA.forEach((a,i)=>a.classList.toggle('on',i===k))},{passive:true});
+
+drawScen();drawMat();drawPanel();drawParams();drawContacts();drawMailList();drawMail();resetSim();
+</script>
+</body>
+</html>

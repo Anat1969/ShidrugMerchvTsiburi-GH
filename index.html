@@ -52,6 +52,8 @@ body.lens .nav a.lens-only{display:inline-block}
 .btn:hover{background:#ecece6;box-shadow:0 2px 6px rgba(0,0,0,.1)}
 .btn[aria-pressed="true"]{background:var(--act);color:#fff}
 .btn.lensbtn[aria-pressed="true"]{background:var(--mark);color:var(--ink)}
+.autobtn{background:var(--act);color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+.autobtn:hover{background:#000}
 .btn .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mark);margin-inline-end:6px;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 
 /* ---------- screens ---------- */
@@ -303,6 +305,7 @@ body.short .screen.long{display:none!important}
   <div class="ctrl">
     <button class="btn lensbtn" id="lensBtn" aria-pressed="false" title="מציג את הערות אדריכלית העיר במקום שבו הן נוגעות"><span class="dot"></span><span class="lbl-long">עדשת </span>אדריכלית העיר</button>
     <button class="btn" id="shortBtn" aria-pressed="false" title="משאיר רק את הכריכה, עדשת הרחוב וההחלטות">3 דקות</button>
+    <a class="btn autobtn" href="auto.html" title="מערכת הסנכרון האוטומטית: אלגוריתם, אנשי קשר וטיוטות מייל">מערכת<span class="lbl-long">&nbsp;אוטומטית</span></a>
     <button class="btn" id="presentBtn" aria-pressed="false" title="מסך מלא, מסך אחד בכל פעם, מעבר בחצים">הצגה</button>
   </div>
 </header>
@@ -444,7 +447,7 @@ body.short .screen.long{display:none!important}
       <div class="legend"><span><i style="border-color:var(--bad);border-top-style:dashed"></i>המידע לא מגיע</span><span><i style="border-color:var(--good)"></i>המידע משותף אוטומטית</span></div>
     </div>
     <div class="recs">
-      <div class="rec"><h3>מערך מידע משותף</h3><p>כל תוכנית התארגנות שמאושרת בפיקוח על הבנייה משותפת <b>אוטומטית ומיידית</b> עם הפיקוח העירוני, מנהלות הרובע, המוקד והאגפים.</p></div>
+      <div class="rec"><h3>מערך מידע משותף</h3><p>כל תוכנית התארגנות שמאושרת בפיקוח על הבנייה משותפת <b>אוטומטית ומיידית</b> עם הפיקוח העירוני, מנהלות הרובע, המוקד והאגפים.</p><a class="btn autobtn" style="margin-top:8px" href="auto.html#a2">איך זה עובד אוטומטית: האלגוריתם</a></div>
       <div class="rec"><h3>אכיפה משולבת</h3><p>צוותי משימה משותפים לשני אגפי הפיקוח, כדי שלא יישארו <b>"שטחים אפורים"</b>.</p></div>
       <div class="rec"><h3>תגבור בקרה במימון אגרות</h3><p>גורמי עזר מוסמכים בשטח, במימון קרן ייעודית מקנסות או מאגרות התארגנות.</p></div>
       <div class="lensnote">הצעד הבא: <b>שכבת GIS אחת של אתרים פעילים</b>, עם תאריכי התחלה וסיום, שלב נוכחי ומקטעי רחוב מושפעים. אותה שכבה משרתת את הפיקוח, הרובע, החינוך, המוקד, ואת תכנון העומס. גרסה ציבורית שלה מורידה פניות למוקד. <span class="lvl e">הערכה</span></div>
@@ -531,7 +534,7 @@ body.short .screen.long{display:none!important}
   <h2 class="h2" id="decH" style="max-width:40ch">חמש החלטות שהמסמך מביא למנכ"ל</h2>
   <div class="dec" id="dec">
     <div class="dc" data-k="d1"><span class="ix">1</span><h3>לאמץ את הסטנדרט הפיזי כתנאי סף מחייב</h3><p>שמונת התנאים, בהיתר וברישיון העבודה, לכל יזם וקבלן.</p><span class="need">אחראי: פיקוח על הבנייה</span></div>
-    <div class="dc" data-k="d2"><span class="ix">2</span><h3>לשתף כל תוכנית התארגנות אוטומטית</h3><p>עם הפיקוח העירוני, מנהלות הרובע, המוקד והאגפים.</p><span class="need">נדרש: נוהל ממוחשב</span></div>
+    <div class="dc" data-k="d2"><span class="ix">2</span><h3>לשתף כל תוכנית התארגנות אוטומטית</h3><p>עם הפיקוח העירוני, מנהלות הרובע, המוקד והאגפים.</p><span class="need">נדרש: נוהל ממוחשב · <a href="auto.html" style="color:var(--ink)">המערכת המוצעת</a></span></div>
     <div class="dc" data-k="d3"><span class="ix">3</span><h3>להקים אכיפה משולבת</h3><p>צוותי משימה או תחומי אחריות משלימים לשני אגפי הפיקוח.</p><span class="need">נדרש: הגדרת סמכויות</span></div>
     <div class="dc" data-k="d4"><span class="ix">4</span><h3>קרן ייעודית מקנסות ואגרות</h3><p>לתגבור הבקרה בשטח בגורמי עזר מוסמכים.</p><span class="need">נדרש: חוות דעת משפטית</span></div>
     <div class="dc" data-k="d5"><span class="ix">5</span><h3>תשלום קנסות כתנאי לטופס 4</h3><p>ובחינת הנחה או פטור באגרת השילוט לגדר המדברת.</p><span class="need">נדרש: חוות דעת משפטית, גזבר</span></div>
